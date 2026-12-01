@@ -161,10 +161,6 @@ func printPipeline(repo *models.Repository, p *pipelineapi.Pipeline, steps []pip
 	fmt.Println("Steps:")
 	for i := range steps {
 		s := &steps[i]
-		name := s.Name
-		if name == "" {
-			name = "(unnamed)"
-		}
-		fmt.Printf("  %s %s %s\n", colorStatus(s.Status()), name, formatDuration(stepDuration(s, now)))
+		fmt.Printf("  %s %s %s\n", colorStatus(s.Status()), stepName(s), formatDuration(stepDuration(s, now)))
 	}
 }

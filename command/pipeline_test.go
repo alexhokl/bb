@@ -131,3 +131,37 @@ func TestFormatPipelineLine(t *testing.T) {
 		}
 	}
 }
+
+func TestGetPipelineLogOptions_Validate(t *testing.T) {
+	if err := (&getPipelineLogOptions{}).validate(); err != nil {
+		t.Errorf("latest: validate() error = %v", err)
+	}
+	if err := (&getPipelineLogOptions{buildNumber: 3, step: "Build"}).validate(); err != nil {
+		t.Errorf("build number: validate() error = %v", err)
+	}
+	if err := (&getPipelineLogOptions{buildNumber: -1}).validate(); err == nil {
+		t.Error("negative build number: validate() error = nil")
+	}
+}
+
+func TestSelectSteps(t *testing.T) {
+	steps := []pipelineapi.Step{{UUID: "{s1}", Name: "Build"}, {UUID: "{s2}", Name: "Deploy"}, {UUID: "{s3}"}}
+
+	all, err := selectSteps(steps, "")
+	if err != nil || len(all) != 3 {
+		t.Errorf("empty name: got %d steps, err %v; want 3", len(all), err)
+	}
+
+	got, err := selectSteps(steps, "deploy")
+	if err != nil || len(got) != 1 || got[0].UUID != "{s2}" {
+		t.Errorf("deploy: got %+v, err %v", got, err)
+	}
+
+	_, err = selectSteps(steps, "test")
+	if err == nil {
+		t.Fatal("no match: error = nil")
+	}
+	if !strings.Contains(err.Error(), "Build, Deploy, (unnamed)") {
+		t.Errorf("no match: error = %v, want step names listed", err)
+	}
+}

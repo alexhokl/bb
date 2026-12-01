@@ -1,7 +1,9 @@
 package pipelineapi
 
 import (
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -183,5 +185,55 @@ func TestStateStatus(t *testing.T) {
 				t.Errorf("Status() = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestStepLog(t *testing.T) {
+	storage := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if auth := r.Header.Get("Authorization"); auth != "" {
+			t.Errorf("Authorization forwarded to storage: %q", auth)
+		}
+		_, _ = fmt.Fprint(w, "line 1\nline 2\n")
+	}))
+	defer storage.Close()
+
+	var gotPath, gotAuth string
+	api := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.EscapedPath()
+		gotAuth = r.Header.Get("Authorization")
+		// a different host, as Bitbucket redirects to a storage service
+		http.Redirect(w, r, strings.Replace(storage.URL, "127.0.0.1", "localhost", 1)+"/log.txt", http.StatusTemporaryRedirect)
+	}))
+	defer api.Close()
+
+	body, err := New(api.URL, "t").StepLog("ws", "repo", "{p1}", "{s1}")
+	if err != nil {
+		t.Fatalf("StepLog() error = %v", err)
+	}
+	defer func() { _ = body.Close() }()
+	data, err := io.ReadAll(body)
+	if err != nil {
+		t.Fatalf("read log: %v", err)
+	}
+	if string(data) != "line 1\nline 2\n" {
+		t.Errorf("log = %q", string(data))
+	}
+	if want := "/repositories/ws/repo/pipelines/%7Bp1%7D/steps/%7Bs1%7D/log"; gotPath != want {
+		t.Errorf("path = %s, want %s", gotPath, want)
+	}
+	if gotAuth != "Bearer t" {
+		t.Errorf("Authorization = %q", gotAuth)
+	}
+}
+
+func TestStepLog_NotFound(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.NotFound(w, r)
+	}))
+	defer server.Close()
+
+	_, err := New(server.URL, "t").StepLog("ws", "repo", "p1", "s1")
+	if !errors.Is(err, ErrNotFound) {
+		t.Errorf("StepLog() error = %v, want ErrNotFound", err)
 	}
 }

@@ -7,6 +7,7 @@ package pipelineapi
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -17,6 +18,9 @@ import (
 
 // DefaultBaseURL is the base URL of the Bitbucket Cloud API.
 const DefaultBaseURL = "https://api.bitbucket.org/2.0"
+
+// ErrNotFound is returned when the requested resource does not exist.
+var ErrNotFound = errors.New("not found")
 
 // State names of a pipeline or a step.
 const (
@@ -217,6 +221,38 @@ func (c *Client) Steps(workspace, repo, pipelineUUID string) ([]Step, error) {
 	return steps, nil
 }
 
+// StepLog returns the raw log of a step. The caller must close the returned
+// reader. It returns ErrNotFound when the step has no log, e.g. it has not
+// run. Bitbucket redirects the request to a signed storage URL, which the
+// HTTP client follows (without forwarding the token to the other host).
+func (c *Client) StepLog(workspace, repo, pipelineUUID, stepUUID string) (io.ReadCloser, error) {
+	requestURL := c.repositoryURL(workspace, repo) + "/" + url.PathEscape(pipelineUUID) +
+		"/steps/" + url.PathEscape(stepUUID) + "/log"
+	req, err := http.NewRequest(http.MethodGet, requestURL, nil)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Accept", "application/octet-stream")
+
+	// no overall timeout: a long log is streamed for as long as it takes
+	httpClient := *c.httpClient
+	httpClient.Timeout = 0
+	resp, err := httpClient.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	if resp.StatusCode == http.StatusOK {
+		return resp.Body, nil
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, fmt.Errorf("%w (status %s)", ErrNotFound, resp.Status)
+	}
+	data, _ := io.ReadAll(io.LimitReader(resp.Body, 4096))
+	return nil, fmt.Errorf("unexpected status %s: %s", resp.Status, string(data))
+}
+
 func (c *Client) get(requestURL string, out any) error {
 	req, err := http.NewRequest(http.MethodGet, requestURL, nil)
 	if err != nil {
@@ -235,7 +271,7 @@ func (c *Client) get(requestURL string, out any) error {
 		return fmt.Errorf("failed to read response: %w", err)
 	}
 	if resp.StatusCode == http.StatusNotFound {
-		return fmt.Errorf("not found (status %s)", resp.Status)
+		return fmt.Errorf("%w (status %s)", ErrNotFound, resp.Status)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("unexpected status %s: %s", resp.Status, string(data))

@@ -20,7 +20,7 @@ Before executing any command, check whether a `<system-reminder>` block containi
 **Allowed in read-only mode:**
 - `bb list pr` / `bb get pr` / `bb list comments` / `bb list repos` / `bb list workspaces`
 - `bb list branch-permissions` / `bb get branch-permission`
-- `bb list pipelines` / `bb get pipeline` (including `--wait`)
+- `bb list pipelines` / `bb get pipeline` (including `--wait`) / `bb get pipeline-log`
 - Any read-only fetch or inspection command
 
 If the user requests a mutating operation while in read-only mode, respond:
@@ -171,7 +171,7 @@ The CLI also supports interacting with environments and variables.
 - `bb create environment-variable`
 
 ### 6. Pipelines
-Check the status of Bitbucket Pipelines runs of the repository in the current directory. Both commands are read-only and safe in plan/read-only mode.
+Check the status and logs of Bitbucket Pipelines runs of the repository in the current directory. These commands are read-only and safe in plan/read-only mode.
 
 - `bb list pipelines` — recent pipelines, newest first (aliases `pipeline`, `pl`)
   - `-b, --branch <name>`: only pipelines of a branch
@@ -182,6 +182,10 @@ Check the status of Bitbucket Pipelines runs of the repository in the current di
   - `-n, --build-number <n>`: the pipeline to show; defaults to the latest pipeline of the current branch
   - `-f, --format text|json` (JSON includes a `steps` array)
   - `-w, --wait` with `--interval <seconds>` (default 10): poll until the pipeline completes; exits non-zero unless the result is `SUCCESSFUL`, e.g. `bb get pipeline -w && bb merge -i 12`
+- `bb get pipeline-log` — raw build log of each step of one pipeline, each preceded by a `==> <step> <status>` header (alias `pll`); a step that has not run prints `(no log available)`
+  - `-n, --build-number <n>`: the pipeline; defaults to the latest pipeline of the current branch
+  - `-s, --step <name>`: only the step with this name (case-insensitive); an unknown name fails with the list of step names
+  - To see why a pipeline failed: `bb get pipeline -n <n>` to find the failed step, then `bb get pipeline-log -n <n> -s <step>`
 
 Statuses are the result of a completed pipeline (`SUCCESSFUL`, `FAILED`, `ERROR`, `STOPPED`, `EXPIRED`) or the stage of an in-progress one (`RUNNING`, `PAUSED`), otherwise `PENDING`.
 

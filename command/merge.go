@@ -3,6 +3,7 @@ package command
 import (
 	"context"
 	"fmt"
+	"net/http"
 
 	"github.com/alexhokl/bb/swagger"
 	"github.com/alexhokl/helper/authhelper"
@@ -74,14 +75,14 @@ func runMerge(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	pr, _, err := client.PullrequestsApi.RepositoriesWorkspaceRepoSlugPullrequestsPullRequestIdGet(
+	pr, resp, err := client.PullrequestsApi.RepositoriesWorkspaceRepoSlugPullrequestsPullRequestIdGet(
 		auth,
-		describeOpts.id,
+		mergeOpts.id,
 		repo.Name,
 		repo.Org,
 	)
 	if err != nil {
-		return err
+		return withHTTPStatus(err, resp)
 	}
 
 	mergeParams := swagger.PullrequestMergeParameters{
@@ -94,15 +95,15 @@ func runMerge(_ *cobra.Command, _ []string) error {
 		Async: optional.NewBool(false),
 		Body:  optional.NewInterface(mergeParams),
 	}
-	_, _, err = client.PullrequestsApi.RepositoriesWorkspaceRepoSlugPullrequestsPullRequestIdMergePost(
+	_, resp, err = client.PullrequestsApi.RepositoriesWorkspaceRepoSlugPullrequestsPullRequestIdMergePost(
 		auth,
-		describeOpts.id,
+		mergeOpts.id,
 		repo.Name,
 		repo.Org,
 		opts,
 	)
 	if err != nil {
-		return err
+		return withHTTPStatus(err, resp)
 	}
 	fmt.Printf("Merged pull request [%d].\n", mergeOpts.id)
 
@@ -125,7 +126,7 @@ func runMerge(_ *cobra.Command, _ []string) error {
 
 	isBranchExists, errBranchCheck := git.IsBranchExists(pr.Source.Branch.Name)
 	if errBranchCheck != nil {
-		return errCurrentBranch
+		return errBranchCheck
 	}
 
 	if isBranchExists {
@@ -150,4 +151,14 @@ func getMergeStrategy(input string) (MergeStrategy, error) {
 	default:
 		return "", fmt.Errorf("invalid merge strategy %s", input)
 	}
+}
+
+// withHTTPStatus prefixes err with the HTTP status of resp, as the generated
+// client reports a non-JSON error body (e.g. Bitbucket's plain-text 404) only
+// as "undefined response type".
+func withHTTPStatus(err error, resp *http.Response) error {
+	if resp == nil {
+		return err
+	}
+	return fmt.Errorf("%s: %w", resp.Status, err)
 }

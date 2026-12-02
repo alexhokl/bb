@@ -1,6 +1,6 @@
 ---
 name: bb-cli
-description: Use when the user asks to fetch, list, create, update, manage, or merge BitBucket pull requests, repositories, and projects, or to check the status of Bitbucket Pipelines, directly from the terminal.
+description: Use when the user asks to fetch, list, create, update, manage, or merge BitBucket pull requests, repositories, and projects, or to start Bitbucket Pipelines or check their status and logs, directly from the terminal.
 ---
 
 # bb-cli Skill
@@ -15,6 +15,7 @@ Before executing any command, check whether a `<system-reminder>` block containi
 - `bb pr` (create pull request)
 - `bb update pr` / `bb approve` / `bb decline` / `bb merge`
 - `bb create branch-permission` / `bb update branch-permission` / `bb delete branch-permission`
+- `bb create pipeline` (starts a pipeline, which may deploy)
 - Any command with side effects on the remote repository
 
 **Allowed in read-only mode:**
@@ -171,7 +172,14 @@ The CLI also supports interacting with environments and variables.
 - `bb create environment-variable`
 
 ### 6. Pipelines
-Check the status and logs of Bitbucket Pipelines runs of the repository in the current directory. These commands are read-only and safe in plan/read-only mode.
+Start Bitbucket Pipelines runs of the repository in the current directory, and check their status and logs. `bb create pipeline` is mutating; the others are read-only and safe in plan/read-only mode.
+
+- `bb create pipeline` — start a pipeline on the head of a branch and print it like `bb get pipeline` (alias `pl`). A branch pipeline often deploys (e.g. `staging`, `demo`), so start one only when the user asks.
+  - `-b, --branch <name>`: the branch to build; defaults to the current branch
+  - `-c, --custom <name>`: run a custom pipeline (under `custom:` in `bitbucket-pipelines.yml`) instead of the branch's pipeline
+  - `-f, --format text|json`
+  - `-w, --wait` with `--interval <seconds>` (default 10): poll until the pipeline completes; exits non-zero unless the result is `SUCCESSFUL`
+  - To re-run a branch in several repositories, run it from each local checkout: `(cd <checkout> && bb create pipeline -b demo)`
 
 - `bb list pipelines` — recent pipelines, newest first (aliases `pipeline`, `pl`)
   - `-b, --branch <name>`: only pipelines of a branch

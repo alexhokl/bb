@@ -1,11 +1,13 @@
 // Package pipelineapi provides a minimal hand-written client for the
-// Bitbucket Cloud Pipelines endpoints. The auto-generated swagger client
+// Bitbucket Cloud Pipelines endpoints (list, get, run, steps and logs).
+// The auto-generated swagger client
 // cannot be used for these because it does not decode the polymorphic
 // state and target objects (only their "type" survives) and it does not
 // accept the query parameters needed for sorting and filtering.
 package pipelineapi
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -253,13 +255,52 @@ func (c *Client) StepLog(workspace, repo, pipelineUUID, stepUUID string) (io.Rea
 	return nil, fmt.Errorf("unexpected status %s: %s", resp.Status, string(data))
 }
 
+// RunOptions describes the pipeline started by Run.
+type RunOptions struct {
+	// Branch is the branch to build.
+	Branch string
+	// Custom is the name of a custom pipeline (under "custom:" in
+	// bitbucket-pipelines.yml); empty runs the pipeline defined for the
+	// branch.
+	Custom string
+}
+
+// Run starts a pipeline on the head of a branch and returns it.
+func (c *Client) Run(workspace, repo string, opts RunOptions) (*Pipeline, error) {
+	target := Target{Type: "pipeline_ref_target", RefType: "branch", RefName: opts.Branch}
+	if opts.Custom != "" {
+		target.Selector = &Selector{Type: "custom", Pattern: opts.Custom}
+	}
+	body, err := json.Marshal(Pipeline{Target: &target})
+	if err != nil {
+		return nil, fmt.Errorf("failed to encode request: %w", err)
+	}
+
+	var p Pipeline
+	if err := c.do(http.MethodPost, c.repositoryURL(workspace, repo)+"/", body, &p); err != nil {
+		return nil, err
+	}
+	return &p, nil
+}
+
 func (c *Client) get(requestURL string, out any) error {
-	req, err := http.NewRequest(http.MethodGet, requestURL, nil)
+	return c.do(http.MethodGet, requestURL, nil, out)
+}
+
+func (c *Client) do(method, requestURL string, body []byte, out any) error {
+	var reqBody io.Reader
+	if body != nil {
+		reqBody = bytes.NewReader(body)
+	}
+	req, err := http.NewRequest(method, requestURL, reqBody)
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+c.token)
 	req.Header.Set("Accept", "application/json")
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
@@ -273,7 +314,7 @@ func (c *Client) get(requestURL string, out any) error {
 	if resp.StatusCode == http.StatusNotFound {
 		return fmt.Errorf("%w (status %s)", ErrNotFound, resp.Status)
 	}
-	if resp.StatusCode != http.StatusOK {
+	if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusCreated {
 		return fmt.Errorf("unexpected status %s: %s", resp.Status, string(data))
 	}
 	if err := json.Unmarshal(data, out); err != nil {

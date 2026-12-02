@@ -76,14 +76,22 @@ func runGetPipeline(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	if getPipelineOpts.wait {
+	return showPipeline(client, repo, pipeline, getPipelineOpts.format, getPipelineOpts.wait, getPipelineOpts.interval)
+}
+
+// showPipeline prints a pipeline with its steps. With wait, it first polls
+// every interval seconds until the pipeline completes, and returns an error
+// unless the result is successful.
+func showPipeline(client *pipelineapi.Client, repo *models.Repository, pipeline *pipelineapi.Pipeline, format string, wait bool, interval int) error {
+	var err error
+	if wait {
 		lastStatus := ""
 		for !pipeline.IsCompleted() {
-			if status := pipeline.Status(); status != lastStatus && getPipelineOpts.format == pipelineFormatText {
+			if status := pipeline.Status(); status != lastStatus && format == pipelineFormatText {
 				fmt.Printf("Pipeline #%d is %s; waiting...\n", pipeline.BuildNumber, colorStatus(status))
 				lastStatus = status
 			}
-			time.Sleep(time.Duration(getPipelineOpts.interval) * time.Second)
+			time.Sleep(time.Duration(interval) * time.Second)
 			pipeline, err = client.Get(repo.Org, repo.Name, pipeline.UUID)
 			if err != nil {
 				return fmt.Errorf("failed to get pipeline: %w", err)
@@ -96,7 +104,7 @@ func runGetPipeline(_ *cobra.Command, _ []string) error {
 		return fmt.Errorf("failed to get steps of pipeline #%d: %w", pipeline.BuildNumber, err)
 	}
 
-	if getPipelineOpts.format == pipelineFormatJSON {
+	if format == pipelineFormatJSON {
 		if steps == nil {
 			steps = []pipelineapi.Step{}
 		}
@@ -109,7 +117,7 @@ func runGetPipeline(_ *cobra.Command, _ []string) error {
 		printPipeline(repo, pipeline, steps, time.Now())
 	}
 
-	if getPipelineOpts.wait && pipeline.Status() != pipelineapi.ResultSuccessful {
+	if wait && pipeline.Status() != pipelineapi.ResultSuccessful {
 		return fmt.Errorf("pipeline #%d completed with result %s", pipeline.BuildNumber, pipeline.Status())
 	}
 	return nil

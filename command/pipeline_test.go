@@ -165,3 +165,25 @@ func TestSelectSteps(t *testing.T) {
 		t.Errorf("no match: error = %v, want step names listed", err)
 	}
 }
+
+func TestCreatePipelineOptions_Validate(t *testing.T) {
+	tests := []struct {
+		name    string
+		opts    createPipelineOptions
+		wantErr bool
+	}{
+		{"current branch", createPipelineOptions{format: "text", interval: 10}, false},
+		{"branch and custom", createPipelineOptions{branch: "demo", custom: "deploy", format: "json", interval: 10}, false},
+		{"branch with spaces", createPipelineOptions{branch: " demo", format: "text", interval: 10}, true},
+		{"custom with spaces", createPipelineOptions{custom: "deploy ", format: "text", interval: 10}, true},
+		{"bad format", createPipelineOptions{format: "yaml", interval: 10}, true},
+		{"wait with zero interval", createPipelineOptions{format: "text", wait: true, interval: 0}, true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if err := tt.opts.validate(); (err != nil) != tt.wantErr {
+				t.Errorf("validate() error = %v, wantErr %v", err, tt.wantErr)
+			}
+		})
+	}
+}

@@ -237,3 +237,65 @@ func TestStepLog_NotFound(t *testing.T) {
 		t.Errorf("StepLog() error = %v, want ErrNotFound", err)
 	}
 }
+
+func TestRun(t *testing.T) {
+	var gotMethod, gotPath, gotContentType, gotBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod = r.Method
+		gotPath = r.URL.Path
+		gotContentType = r.Header.Get("Content-Type")
+		data, _ := io.ReadAll(r.Body)
+		gotBody = string(data)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = fmt.Fprint(w, `{"uuid":"{p9}","build_number":99,"state":{"name":"PENDING"}}`)
+	}))
+	defer server.Close()
+
+	p, err := New(server.URL, "t").Run("ws", "repo", RunOptions{Branch: "demo"})
+	if err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+	if gotMethod != http.MethodPost || gotPath != "/repositories/ws/repo/pipelines/" {
+		t.Errorf("request = %s %s", gotMethod, gotPath)
+	}
+	if gotContentType != "application/json" {
+		t.Errorf("Content-Type = %q", gotContentType)
+	}
+	if want := `{"target":{"type":"pipeline_ref_target","ref_type":"branch","ref_name":"demo"}}`; gotBody != want {
+		t.Errorf("body = %s, want %s", gotBody, want)
+	}
+	if p.BuildNumber != 99 || p.UUID != "{p9}" {
+		t.Errorf("pipeline = %+v", p)
+	}
+}
+
+func TestRun_Custom(t *testing.T) {
+	var gotBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		data, _ := io.ReadAll(r.Body)
+		gotBody = string(data)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = fmt.Fprint(w, `{"uuid":"{p9}","build_number":99}`)
+	}))
+	defer server.Close()
+
+	if _, err := New(server.URL, "t").Run("ws", "repo", RunOptions{Branch: "master", Custom: "deploy"}); err != nil {
+		t.Fatalf("Run() error = %v", err)
+	}
+	if !strings.Contains(gotBody, `"selector":{"type":"custom","pattern":"deploy"}`) {
+		t.Errorf("body = %s", gotBody)
+	}
+}
+
+func TestRun_Error(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusBadRequest)
+		_, _ = fmt.Fprint(w, `{"error":{"message":"branch not found"}}`)
+	}))
+	defer server.Close()
+
+	_, err := New(server.URL, "t").Run("ws", "repo", RunOptions{Branch: "nope"})
+	if err == nil || !strings.Contains(err.Error(), "branch not found") {
+		t.Errorf("Run() error = %v, want the API message", err)
+	}
+}

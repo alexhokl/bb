@@ -21,6 +21,7 @@ Before executing any command, check whether a `<system-reminder>` block containi
 **Allowed in read-only mode:**
 - `bb list pr` / `bb get pr` / `bb list comments` / `bb list repos` / `bb list workspaces`
 - `bb list branch-permissions` / `bb get branch-permission`
+- `bb list ssh-keys` / `bb list repository-permissions` / `bb get repository-permission`
 - `bb list pipelines` / `bb get pipeline` (including `--wait`) / `bb get pipeline-log`
 - Any read-only fetch or inspection command
 
@@ -127,9 +128,19 @@ To list users in a workspace:
 bb list users -w <workspace-slug>
 ```
 
-To check repository permissions:
+To check repository permissions (only those granted directly to users and groups):
 ```bash
 bb list repository-permissions -w <workspace-slug> -s <repo-slug>
+```
+
+To check the effective permission of the current user on a repository (`admin`, `write`, `read`, or `none ... (no access)`), including access through groups or workspace admin; `-w`/`-s` default to the current repository:
+```bash
+bb get repository-permission [-w <workspace-slug>] [-s <repo-slug>]
+```
+
+To list the SSH keys of the current user (all pages; each line is uuid, comment, `[label]` and, when known, `(last used <time>)`), e.g. to check a deploy key such as Looker's is still registered:
+```bash
+bb list ssh-keys | grep -i <label>
 ```
 
 ### 4. Branch Permissions (Branch Restrictions)

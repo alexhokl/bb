@@ -16,12 +16,13 @@ Before executing any command, check whether a `<system-reminder>` block containi
 - `bb update pr` / `bb approve` / `bb decline` / `bb merge`
 - `bb create branch-permission` / `bb update branch-permission` / `bb delete branch-permission`
 - `bb create pipeline` (starts a pipeline, which may deploy)
+- `bb create deploy-key` / `bb delete deploy-key`
 - Any command with side effects on the remote repository
 
 **Allowed in read-only mode:**
 - `bb list pr` / `bb get pr` / `bb list comments` / `bb list repos` / `bb list workspaces`
 - `bb list branch-permissions` / `bb get branch-permission`
-- `bb list ssh-keys` / `bb list repository-permissions` / `bb get repository-permission`
+- `bb list ssh-keys` / `bb list repository-permissions` / `bb get repository-permission` / `bb list deploy-keys`
 - `bb list pipelines` / `bb get pipeline` (including `--wait`) / `bb get pipeline-log`
 - Any read-only fetch or inspection command
 
@@ -142,6 +143,14 @@ To list the SSH keys of the current user (all pages; each line is uuid, comment,
 ```bash
 bb list ssh-keys | grep -i <label>
 ```
+
+Access keys (deploy keys) are SSH keys owned by a repository or a project, not by a user. In Bitbucket Cloud they are **read-only** (clone/fetch, no push), so they cannot replace a personal key for a tool that pushes, such as Looker. `-w`/`-s` default to the current repository; pass `-p <project-key>` (with `-w`, or inside a repository of that workspace) for the keys of a project instead (`-s` and `-p` cannot both be given). Aliases: `access-key(s)`.
+```bash
+bb list deploy-keys [-w <workspace-slug>] [-s <repo-slug> | -p <project-key>]
+bb create deploy-key [-w <workspace-slug>] [-s <repo-slug> | -p <project-key>] -l <label> [-k "<public key>"]   # or pipe the key on stdin
+bb delete deploy-key [-w <workspace-slug>] [-s <repo-slug> | -p <project-key>] -i <id>
+```
+Each line of output is tab-separated: ID, label, comment, `added <time>`, `last used <time>` (or `never used`) and `by <user>`. Project keys need the `project:admin` scope on the OAuth consumer; a 403 listing `"required": ["project", "project:admin"]` means the scope must be added to the consumer in Bitbucket and `bb login` run again.
 
 ### 4. Branch Permissions (Branch Restrictions)
 Manage branch restriction rules (push/force/delete restrictions, merge checks, required approvals, etc.) on a repository. `-w/--workspace` and `-s/--slug` are optional on all of these — if omitted, they are inferred from the git remote of the current directory (like `bb list environment`).

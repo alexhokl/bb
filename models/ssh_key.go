@@ -16,5 +16,8 @@ func PrintSshAccountKey(k *swagger.SshAccountKey) {
 	if k.Label != "" {
 		color.New(color.FgGreen).Printf(" [%s]", k.Label)
 	}
+	if !k.LastUsed.IsZero() {
+		fmt.Printf(" (last used %s)", k.LastUsed.Format("2006-01-02 15:04"))
+	}
 	fmt.Println()
 }

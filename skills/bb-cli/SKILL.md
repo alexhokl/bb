@@ -16,6 +16,7 @@ Before executing any command, check whether a `<system-reminder>` block containi
 - `bb update pr` / `bb approve` / `bb decline` / `bb merge`
 - `bb create branch-permission` / `bb update branch-permission` / `bb delete branch-permission`
 - `bb create pipeline` (starts a pipeline, which may deploy)
+- `bb update pipeline-config` (enables or disables Pipelines)
 - `bb create deploy-key` / `bb delete deploy-key`
 - Any command with side effects on the remote repository
 
@@ -24,6 +25,7 @@ Before executing any command, check whether a `<system-reminder>` block containi
 - `bb list branch-permissions` / `bb get branch-permission`
 - `bb list ssh-keys` / `bb list repository-permissions` / `bb get repository-permission` / `bb list deploy-keys`
 - `bb list pipelines` / `bb get pipeline` (including `--wait`) / `bb get pipeline-log`
+- `bb get pipeline-config` / `bb get pipeline-ssh-key`
 - Any read-only fetch or inspection command
 
 If the user requests a mutating operation while in read-only mode, respond:
@@ -214,6 +216,25 @@ Start Bitbucket Pipelines runs of the repository in the current directory, and c
   - `-n, --build-number <n>`: the pipeline; defaults to the latest pipeline of the current branch
   - `-s, --step <name>`: only the step with this name (case-insensitive); an unknown name fails with the list of step names
   - To see why a pipeline failed: `bb get pipeline -n <n>` to find the failed step, then `bb get pipeline-log -n <n> -s <step>`
+
+#### Pipelines settings of a repository
+These take `-w, --workspace` and `-s, --slug`, defaulting to the repository in the current directory, so they also work on repositories that are not checked out.
+
+- `bb get pipeline-config` — whether Pipelines is enabled (alias `plc`); `-f text|json`. A repository where Pipelines was never set up shows `disabled`; an unknown repository is an error.
+- `bb update pipeline-config --enable | --disable` — turn Pipelines on or off (alias `plc`); `-f text|json`. Mutating.
+- `bb get pipeline-ssh-key` — print the public key of the repository's Pipelines SSH key pair (alias `plk`), ready to pipe into `bb create deploy-key`. The API cannot generate a key pair: when there is none, generate it in Repository settings → Pipelines → SSH keys.
+
+Set up Pipelines on a new repository (e.g. `mono`, whose builds fetch `gravity.core`):
+
+```bash
+bb update pipeline-config -w gravitysupplychain -s mono --enable
+# Manual, no REST API: Repository settings → Pipelines → Dynamic pipelines → select the provider (e.g. dynamic-pipelines-provider)
+bb get pipeline-ssh-key -w gravitysupplychain -s mono \
+  | bb create deploy-key -w gravitysupplychain -s gravity.core -l "mono pipelines"
+bb list deploy-keys -w gravitysupplychain -s gravity.core
+```
+
+Freeze a repository that moved elsewhere: `bb update pipeline-config -w <workspace> -s <repo> --disable`.
 
 Statuses are the result of a completed pipeline (`SUCCESSFUL`, `FAILED`, `ERROR`, `STOPPED`, `EXPIRED`) or the stage of an in-progress one (`RUNNING`, `PAUSED`), otherwise `PENDING`.
 

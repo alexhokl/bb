@@ -299,3 +299,80 @@ func TestRun_Error(t *testing.T) {
 		t.Errorf("Run() error = %v, want the API message", err)
 	}
 }
+
+func TestGetConfig(t *testing.T) {
+	var gotPath string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		_, _ = fmt.Fprint(w, `{"type":"repository_pipelines_configuration","enabled":true}`)
+	}))
+	defer server.Close()
+
+	cfg, err := New(server.URL, "t").GetConfig("ws", "repo")
+	if err != nil {
+		t.Fatalf("GetConfig() error = %v", err)
+	}
+	if gotPath != "/repositories/ws/repo/pipelines_config" {
+		t.Errorf("path = %q", gotPath)
+	}
+	if !cfg.Enabled {
+		t.Errorf("Enabled = false, want true")
+	}
+}
+
+func TestUpdateConfig_SendsEnabledFalse(t *testing.T) {
+	var gotMethod, gotBody string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotMethod = r.Method
+		data, _ := io.ReadAll(r.Body)
+		gotBody = string(data)
+		_, _ = fmt.Fprint(w, `{"enabled":false}`)
+	}))
+	defer server.Close()
+
+	cfg, err := New(server.URL, "t").UpdateConfig("ws", "repo", false)
+	if err != nil {
+		t.Fatalf("UpdateConfig() error = %v", err)
+	}
+	if gotMethod != http.MethodPut {
+		t.Errorf("method = %q, want PUT", gotMethod)
+	}
+	if !strings.Contains(gotBody, `"enabled":false`) {
+		t.Errorf("body = %q, want it to contain \"enabled\":false", gotBody)
+	}
+	if cfg.Enabled {
+		t.Errorf("Enabled = true, want false")
+	}
+}
+
+func TestGetSSHKeyPair(t *testing.T) {
+	var gotPath string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotPath = r.URL.Path
+		_, _ = fmt.Fprint(w, `{"type":"pipeline_ssh_key_pair","public_key":"ssh-rsa AAAA"}`)
+	}))
+	defer server.Close()
+
+	kp, err := New(server.URL, "t").GetSSHKeyPair("ws", "repo")
+	if err != nil {
+		t.Fatalf("GetSSHKeyPair() error = %v", err)
+	}
+	if gotPath != "/repositories/ws/repo/pipelines_config/ssh/key_pair" {
+		t.Errorf("path = %q", gotPath)
+	}
+	if kp.PublicKey != "ssh-rsa AAAA" {
+		t.Errorf("PublicKey = %q", kp.PublicKey)
+	}
+}
+
+func TestGetSSHKeyPair_NotFound(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNotFound)
+	}))
+	defer server.Close()
+
+	_, err := New(server.URL, "t").GetSSHKeyPair("ws", "repo")
+	if !errors.Is(err, ErrNotFound) {
+		t.Errorf("GetSSHKeyPair() error = %v, want ErrNotFound", err)
+	}
+}

@@ -283,6 +283,55 @@ func (c *Client) Run(workspace, repo string, opts RunOptions) (*Pipeline, error)
 	return &p, nil
 }
 
+// Config is the Pipelines configuration of a repository. Enabled has no
+// omitempty so that disabling sends "enabled": false.
+type Config struct {
+	Enabled bool `json:"enabled"`
+}
+
+// SSHKeyPair is the SSH key pair Pipelines uses in a repository's builds.
+// Bitbucket returns only the public key.
+type SSHKeyPair struct {
+	PublicKey string `json:"public_key,omitempty"`
+}
+
+func (c *Client) configURL(workspace, repo string) string {
+	return fmt.Sprintf("%s/repositories/%s/%s/pipelines_config", c.baseURL, url.PathEscape(workspace), url.PathEscape(repo))
+}
+
+// GetConfig returns the Pipelines configuration of a repository.
+func (c *Client) GetConfig(workspace, repo string) (*Config, error) {
+	var cfg Config
+	if err := c.get(c.configURL(workspace, repo), &cfg); err != nil {
+		return nil, err
+	}
+	return &cfg, nil
+}
+
+// UpdateConfig enables or disables Pipelines in a repository and returns the
+// resulting configuration.
+func (c *Client) UpdateConfig(workspace, repo string, enabled bool) (*Config, error) {
+	body, err := json.Marshal(Config{Enabled: enabled})
+	if err != nil {
+		return nil, fmt.Errorf("failed to encode request: %w", err)
+	}
+	var cfg Config
+	if err := c.do(http.MethodPut, c.configURL(workspace, repo), body, &cfg); err != nil {
+		return nil, err
+	}
+	return &cfg, nil
+}
+
+// GetSSHKeyPair returns the Pipelines SSH key pair (public key only) of a
+// repository. It returns ErrNotFound when no key pair is configured.
+func (c *Client) GetSSHKeyPair(workspace, repo string) (*SSHKeyPair, error) {
+	var kp SSHKeyPair
+	if err := c.get(c.configURL(workspace, repo)+"/ssh/key_pair", &kp); err != nil {
+		return nil, err
+	}
+	return &kp, nil
+}
+
 func (c *Client) get(requestURL string, out any) error {
 	return c.do(http.MethodGet, requestURL, nil, out)
 }

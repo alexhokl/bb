@@ -10,7 +10,7 @@ import (
 )
 
 var (
-	ctx  context.Context
+	ctx context.Context
 )
 
 // loginCmd represents the login command

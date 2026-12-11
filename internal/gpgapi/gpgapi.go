@@ -28,10 +28,10 @@ type GpgAccountKey struct {
 }
 
 type paginatedGpgKeys struct {
-	Size   int32          `json:"size,omitempty"`
-	Page   int32          `json:"page,omitempty"`
+	Size   int32           `json:"size,omitempty"`
+	Page   int32           `json:"page,omitempty"`
 	Values []GpgAccountKey `json:"values,omitempty"`
-	Next   string         `json:"next,omitempty"`
+	Next   string          `json:"next,omitempty"`
 }
 
 // Client calls the Bitbucket GPG-keys API on behalf of a single user.

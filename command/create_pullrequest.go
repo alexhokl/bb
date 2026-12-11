@@ -30,10 +30,10 @@ func (opts createPullRequestOptions) Validate() error {
 }
 
 var createPullRequestCmd = &cobra.Command{
-	Use:   "pull-request",
+	Use:     "pull-request",
 	Aliases: []string{"pr"},
-	Short: "Create the specified pull request",
-	RunE:  runCreate,
+	Short:   "Create the specified pull request",
+	RunE:    runCreate,
 }
 
 func init() {

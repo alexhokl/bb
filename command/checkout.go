@@ -27,7 +27,7 @@ func (opts checkoutOptions) validate() error {
 var checkoutCmd = &cobra.Command{
 	Use:   "checkout",
 	Short: "Checkout the latest code of the branch of the specified pull request",
-	RunE: runCheckout,
+	RunE:  runCheckout,
 }
 
 func init() {

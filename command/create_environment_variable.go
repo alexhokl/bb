@@ -13,18 +13,18 @@ import (
 // reference: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pipelines/#api-repositories-workspace-repo-slug-deployments-config-environments-environment-uuid-variables-post
 
 var createEnvironmentVariableCmd = &cobra.Command{
-	Use:   "environment-variable",
+	Use:     "environment-variable",
 	Aliases: []string{"env-var"},
-	Short: "Create a environment variable",
-	RunE: runCreateEnvironmentVariables,
+	Short:   "Create a environment variable",
+	RunE:    runCreateEnvironmentVariables,
 }
 
 type createEnvironmentVariableOptions struct {
-	name string
-	key string
-	value string
+	name          string
+	key           string
+	value         string
 	valueFilePath string
-	isSecret bool
+	isSecret      bool
 }
 
 var createEnvironmentVariableOpts createEnvironmentVariableOptions
@@ -71,8 +71,8 @@ func runCreateEnvironmentVariables(_ *cobra.Command, _ []string) error {
 	}
 
 	environmentVariable := swagger.DeploymentVariable{
-		Key: createEnvironmentVariableOpts.key,
-		Value: value,
+		Key:     createEnvironmentVariableOpts.key,
+		Value:   value,
 		Secured: createEnvironmentVariableOpts.isSecret,
 	}
 

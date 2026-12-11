@@ -65,7 +65,6 @@ func runApprove(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-
 	_, _, err = client.PullrequestsApi.RepositoriesWorkspaceRepoSlugPullrequestsPullRequestIdApprovePost(
 		auth,
 		approveOpts.idOptions.id,

@@ -63,7 +63,7 @@ func runCreateUserGroup(_ *cobra.Command, _ []string) error {
 	formData := url.Values{}
 	formData.Set("name", createUserGroupOpts.name)
 
-	apiURL := fmt.Sprintf("https://api.bitbucket.org/1.0/groups/%s/", createUserGroupOpts.workspace)
+	apiURL := fmt.Sprintf("%s/1.0/groups/%s/", apiBaseURL, createUserGroupOpts.workspace)
 	req, err := http.NewRequest(http.MethodPost, apiURL, strings.NewReader(formData.Encode()))
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)

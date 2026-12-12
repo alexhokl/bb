@@ -48,7 +48,7 @@ func runDeleteBranchPermission(_ *cobra.Command, _ []string) error {
 	}
 
 	apiURL := fmt.Sprintf(
-		"https://api.bitbucket.org/2.0/repositories/%s/%s/branch-restrictions/%d",
+		"%s/2.0/repositories/%s/%s/branch-restrictions/%d", apiBaseURL,
 		workspace,
 		slug,
 		deleteBranchPermissionOpts.id,

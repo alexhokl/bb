@@ -57,7 +57,7 @@ func newDeployKeyClient() (*deploykeyapi.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return deploykeyapi.New(deploykeyapi.DefaultBaseURL, savedToken.AccessToken), nil
+	return deploykeyapi.New(apiV2URL(), savedToken.AccessToken), nil
 }
 
 // formatDeployKey returns one tab-separated line describing an access key:

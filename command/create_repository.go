@@ -1,11 +1,9 @@
 package command
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/antihax/optional"
 	"github.com/spf13/cobra"
 )
@@ -59,13 +57,10 @@ func runCreateRepository(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	repo := swagger.Repository{
 		Type_:       "repository",

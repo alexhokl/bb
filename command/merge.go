@@ -1,12 +1,10 @@
 package command
 
 import (
-	"context"
 	"fmt"
 	"net/http"
 
 	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/alexhokl/helper/git"
 	"github.com/antihax/optional"
 	"github.com/spf13/cobra"
@@ -62,13 +60,10 @@ func runMerge(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	repo, err := getRepositoryInfoFromCurrentPath()
 	if err != nil {

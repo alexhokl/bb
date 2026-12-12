@@ -52,7 +52,7 @@ func runListUserGroups(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	url := fmt.Sprintf("https://api.bitbucket.org/1.0/groups/%s/", listUserGroupOpts.workspace)
+	url := fmt.Sprintf("%s/1.0/groups/%s/", apiBaseURL, listUserGroupOpts.workspace)
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)

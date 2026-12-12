@@ -79,7 +79,7 @@ func runUpdateProjectAddPermission(_ *cobra.Command, _ []string) error {
 	}
 
 	apiURL := fmt.Sprintf(
-		"https://api.bitbucket.org/2.0/workspaces/%s/projects/%s/permissions-config/groups/%s",
+		"%s/2.0/workspaces/%s/projects/%s/permissions-config/groups/%s", apiBaseURL,
 		updateProjectAddPermissionOpts.workspace,
 		updateProjectAddPermissionOpts.projectKey,
 		updateProjectAddPermissionOpts.groupSlug,

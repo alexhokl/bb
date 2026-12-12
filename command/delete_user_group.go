@@ -56,7 +56,7 @@ func runDeleteUserGroup(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	apiURL := fmt.Sprintf("https://api.bitbucket.org/1.0/groups/%s/%s/", deleteUserGroupOpts.workspace, deleteUserGroupOpts.slug)
+	apiURL := fmt.Sprintf("%s/1.0/groups/%s/%s/", apiBaseURL, deleteUserGroupOpts.workspace, deleteUserGroupOpts.slug)
 	req, err := http.NewRequest(http.MethodDelete, apiURL, nil)
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)

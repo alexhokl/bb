@@ -2,10 +2,7 @@ package command
 
 import (
 	"github.com/alexhokl/bb/models"
-	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/cobra"
-	"golang.org/x/net/context"
 )
 
 var whoamiCmd = &cobra.Command{
@@ -19,13 +16,10 @@ func init() {
 }
 
 func runWhoami(_ *cobra.Command, _ []string) error {
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	account, _, err := client.UsersApi.UserGet(auth)
 	if err != nil {

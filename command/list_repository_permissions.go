@@ -1,14 +1,12 @@
 package command
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 
 	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/cobra"
 )
 
@@ -49,13 +47,10 @@ func runListRepositoryPermissions(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	workspace := listRepositoryPermissionsOpts.workspace
 	slug := listRepositoryPermissionsOpts.slug
@@ -70,7 +65,7 @@ func runListRepositoryPermissions(_ *cobra.Command, _ []string) error {
 		}
 	}
 	for nextURL := groupPage.Next; nextURL != ""; {
-		page, err := fetchGroupPermissionPage(savedToken.AccessToken, nextURL)
+		page, err := fetchGroupPermissionPage(accessToken(auth), nextURL)
 		if err != nil {
 			return err
 		}
@@ -92,7 +87,7 @@ func runListRepositoryPermissions(_ *cobra.Command, _ []string) error {
 		}
 	}
 	for nextURL := userPage.Next; nextURL != ""; {
-		page, err := fetchUserPermissionPage(savedToken.AccessToken, nextURL)
+		page, err := fetchUserPermissionPage(accessToken(auth), nextURL)
 		if err != nil {
 			return err
 		}

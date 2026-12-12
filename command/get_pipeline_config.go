@@ -1,17 +1,14 @@
 package command
 
 import (
-	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
 
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/cobra"
 
 	"github.com/alexhokl/bb/internal/pipelineapi"
-	"github.com/alexhokl/bb/swagger"
 )
 
 // reference: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-pipelines/#api-repositories-workspace-repo-slug-pipelines-config-get
@@ -98,12 +95,10 @@ func printPipelineConfig(workspace, slug string, enabled bool, format string) er
 // checkRepositoryExists returns an error unless the repository exists and
 // is visible to the saved token.
 func checkRepositoryExists(workspace, slug string) error {
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	client := swagger.NewAPIClient(swagger.NewConfiguration())
 	_, resp, err := client.RepositoriesApi.RepositoriesWorkspaceRepoSlugGet(auth, slug, workspace)
 	if resp != nil && resp.StatusCode == http.StatusNotFound {
 		return fmt.Errorf("repository %s/%s not found", workspace, slug)

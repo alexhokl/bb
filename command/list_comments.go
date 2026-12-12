@@ -115,7 +115,7 @@ func getPullRequestComments(workspace, slug string, id int32) ([]swagger.Pullreq
 	}
 
 	nextURL := fmt.Sprintf(
-		"https://api.bitbucket.org/2.0/repositories/%s/%s/pullrequests/%d/comments?pagelen=100",
+		"%s/2.0/repositories/%s/%s/pullrequests/%d/comments?pagelen=100", apiBaseURL,
 		workspace,
 		slug,
 		id,

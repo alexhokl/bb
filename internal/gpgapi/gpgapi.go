@@ -12,7 +12,8 @@ import (
 	"time"
 )
 
-const baseURL = "https://api.bitbucket.org/2.0"
+// DefaultBaseURL is the base URL of version 2.0 of the Bitbucket Cloud API.
+const DefaultBaseURL = "https://api.bitbucket.org/2.0"
 
 // GpgAccountKey represents a GPG public key on a Bitbucket account.
 type GpgAccountKey struct {
@@ -37,16 +38,19 @@ type paginatedGpgKeys struct {
 // Client calls the Bitbucket GPG-keys API on behalf of a single user.
 type Client struct {
 	httpClient *http.Client
+	baseURL    string
 	token      string
 	userUUID   string
 }
 
-// New returns a Client that authenticates with the given OAuth access token
-// and operates on the GPG keys of the user identified by userUUID (the
-// Bitbucket account UUID, with or without curly braces).
-func New(token, userUUID string) *Client {
+// New returns a Client of the API at baseURL (normally DefaultBaseURL) that
+// authenticates with the given OAuth access token and operates on the GPG
+// keys of the user identified by userUUID (the Bitbucket account UUID, with
+// or without curly braces).
+func New(baseURL, token, userUUID string) *Client {
 	return &Client{
 		httpClient: &http.Client{Timeout: 30 * time.Second},
+		baseURL:    baseURL,
 		token:      token,
 		userUUID:   userUUID,
 	}
@@ -54,7 +58,7 @@ func New(token, userUUID string) *Client {
 
 // List returns all GPG keys on the user's account, following pagination.
 func (c *Client) List() ([]GpgAccountKey, error) {
-	url := fmt.Sprintf("%s/users/%s/gpg-keys", baseURL, c.userUUID)
+	url := fmt.Sprintf("%s/users/%s/gpg-keys", c.baseURL, c.userUUID)
 	var out []GpgAccountKey
 	for url != "" {
 		var page paginatedGpgKeys
@@ -70,7 +74,7 @@ func (c *Client) List() ([]GpgAccountKey, error) {
 
 // Add uploads an ASCII-armoured GPG public key with a user-supplied name.
 func (c *Client) Add(name, armoredKey string) (*GpgAccountKey, error) {
-	url := fmt.Sprintf("%s/users/%s/gpg-keys", baseURL, c.userUUID)
+	url := fmt.Sprintf("%s/users/%s/gpg-keys", c.baseURL, c.userUUID)
 	body := map[string]string{
 		"key":  armoredKey,
 		"name": name,
@@ -108,7 +112,7 @@ func (c *Client) Add(name, armoredKey string) (*GpgAccountKey, error) {
 
 // Delete removes the GPG key identified by fingerprint.
 func (c *Client) Delete(fingerprint string) error {
-	url := fmt.Sprintf("%s/users/%s/gpg-keys/%s", baseURL, c.userUUID, fingerprint)
+	url := fmt.Sprintf("%s/users/%s/gpg-keys/%s", c.baseURL, c.userUUID, fingerprint)
 	req, err := http.NewRequest(http.MethodDelete, url, nil)
 	if err != nil {
 		return err

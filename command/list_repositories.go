@@ -56,7 +56,7 @@ func runListRepositories(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	nextURL := fmt.Sprintf("https://api.bitbucket.org/2.0/repositories/%s", listRepositoriesOpts.workspace)
+	nextURL := fmt.Sprintf("%s/2.0/repositories/%s", apiBaseURL, listRepositoriesOpts.workspace)
 	if listRepositoriesOpts.projectKey != "" {
 		params := url.Values{}
 		params.Set("q", fmt.Sprintf("project.key=\"%s\"", listRepositoriesOpts.projectKey))

@@ -1,7 +1,6 @@
 package command
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -9,7 +8,6 @@ import (
 
 	"github.com/alexhokl/bb/models"
 	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/cobra"
 )
 
@@ -25,13 +23,10 @@ func init() {
 }
 
 func runListSSHKeys(_ *cobra.Command, _ []string) error {
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	userUUID, err := getCurrentUserUUID(client, auth)
 	if err != nil {
@@ -47,7 +42,7 @@ func runListSSHKeys(_ *cobra.Command, _ []string) error {
 		models.PrintSshAccountKey(&page.Values[i])
 	}
 	for nextURL := page.Next; nextURL != ""; {
-		next, err := fetchSSHKeyPage(savedToken.AccessToken, nextURL)
+		next, err := fetchSSHKeyPage(accessToken(auth), nextURL)
 		if err != nil {
 			return err
 		}

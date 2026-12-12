@@ -4,10 +4,7 @@ import (
 	"fmt"
 
 	"github.com/alexhokl/bb/models"
-	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/cobra"
-	"golang.org/x/net/context"
 )
 
 type listUsersOptions struct {
@@ -42,13 +39,10 @@ func runListUsers(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	page, _, err := client.WorkspacesApi.WorkspacesWorkspaceMembersGet(auth, listUsersOpts.workspace)
 	if err != nil {

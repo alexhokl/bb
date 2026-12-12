@@ -50,7 +50,7 @@ func runListBranchPermissions(_ *cobra.Command, _ []string) error {
 	}
 
 	apiURL := fmt.Sprintf(
-		"https://api.bitbucket.org/2.0/repositories/%s/%s/branch-restrictions",
+		"%s/2.0/repositories/%s/%s/branch-restrictions", apiBaseURL,
 		workspace,
 		slug,
 	)

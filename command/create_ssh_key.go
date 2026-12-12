@@ -1,13 +1,11 @@
 package command
 
 import (
-	"context"
 	"fmt"
 	"strings"
 
 	"github.com/alexhokl/bb/models"
 	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/antihax/optional"
 	"github.com/spf13/cobra"
 )
@@ -51,13 +49,10 @@ func runCreateSSHKey(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	userUUID, err := getCurrentUserUUID(client, auth)
 	if err != nil {

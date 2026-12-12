@@ -1,11 +1,8 @@
 package command
 
 import (
-	"context"
 	"fmt"
 
-	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/cobra"
 )
 
@@ -41,13 +38,10 @@ func runListProjects(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	auth, client, err := newAPIClient()
 	if err != nil {
 		return err
 	}
-	auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-	config := swagger.NewConfiguration()
-	client := swagger.NewAPIClient(config)
 
 	page, _, err := client.WorkspacesApi.WorkspacesWorkspaceProjectsGet(auth, listProjectsOpts.workspace)
 	if err != nil {

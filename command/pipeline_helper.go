@@ -32,7 +32,7 @@ func newPipelineClient() (*pipelineapi.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return pipelineapi.New(pipelineapi.DefaultBaseURL, savedToken.AccessToken), nil
+	return pipelineapi.New(apiV2URL(), savedToken.AccessToken), nil
 }
 
 // colorStatus returns the status coloured by its meaning.

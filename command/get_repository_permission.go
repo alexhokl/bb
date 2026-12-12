@@ -47,7 +47,7 @@ func runGetRepositoryPermission(_ *cobra.Command, _ []string) error {
 	// /user/permissions/repositories has been removed from the Bitbucket API;
 	// its per-workspace replacement is not in the generated swagger client
 	apiURL := fmt.Sprintf(
-		"https://api.bitbucket.org/2.0/user/workspaces/%s/permissions/repositories?q=%s",
+		"%s/2.0/user/workspaces/%s/permissions/repositories?q=%s", apiBaseURL,
 		url.PathEscape(workspace),
 		url.QueryEscape(repositoryPermissionQuery(workspace, slug)),
 	)

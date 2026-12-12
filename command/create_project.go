@@ -85,7 +85,7 @@ func runCreateProject(_ *cobra.Command, _ []string) error {
 		return fmt.Errorf("failed to marshal request: %w", err)
 	}
 
-	apiURL := fmt.Sprintf("https://api.bitbucket.org/2.0/workspaces/%s/projects", createProjectOpts.workspace)
+	apiURL := fmt.Sprintf("%s/2.0/workspaces/%s/projects", apiBaseURL, createProjectOpts.workspace)
 	req, err := http.NewRequest(http.MethodPost, apiURL, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)

@@ -103,3 +103,91 @@ func TestBuildDescription(t *testing.T) {
 		})
 	}
 }
+
+func TestRunUpdatePullRequest(t *testing.T) {
+	tests := []struct {
+		name      string
+		opts      func(t *testing.T) updatePullRequestOptions
+		wantTitle string
+		wantDesc  string
+	}{
+		{
+			name: "title only keeps description",
+			opts: func(t *testing.T) updatePullRequestOptions {
+				return updatePullRequestOptions{idOptions: idOptions{id: 7}, title: "New title"}
+			},
+			wantTitle: "New title",
+			wantDesc:  "Current description",
+		},
+		{
+			name: "message replaces description",
+			opts: func(t *testing.T) updatePullRequestOptions {
+				return updatePullRequestOptions{idOptions: idOptions{id: 7}, message: "Replaced"}
+			},
+			wantTitle: "Add feature",
+			wantDesc:  "Replaced",
+		},
+		{
+			name: "file appended to description",
+			opts: func(t *testing.T) updatePullRequestOptions {
+				return updatePullRequestOptions{idOptions: idOptions{id: 7}, markdownFilename: prWriteFile(t, "d.md", "More"), isAppend: true}
+			},
+			wantTitle: "Add feature",
+			wantDesc:  "Current description\n\nMore",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			restore(t, &updatePullRequestOpts)
+			updatePullRequestOpts = tt.opts(t)
+			newGitRepo(t, "git@bitbucket.org:ws/repo.git")
+			api := useFakeAPI(t)
+			api.handleJSON("GET "+prPath, prFullJSON)
+			api.handleJSON("PUT "+prPath, prFullJSON)
+
+			out, err := prCaptureOutput(t, func() error { return runUpdatePullRequest(nil, nil) })
+			if err != nil {
+				t.Fatalf("runUpdatePullRequest() error = %v", err)
+			}
+			assertContains(t, out, "Updated pull request [7].", "Add feature", "feature -> main")
+			body := prDecodeBody(t, api.lastRequestTo("PUT "+prPath))
+			if body["title"] != tt.wantTitle {
+				t.Errorf("title = %v, want %q", body["title"], tt.wantTitle)
+			}
+			if got := prRaw(body, "summary"); got != tt.wantDesc {
+				t.Errorf("description = %q, want %q", got, tt.wantDesc)
+			}
+		})
+	}
+}
+
+func TestRunUpdatePullRequestErrors(t *testing.T) {
+	valid := updatePullRequestOptions{idOptions: idOptions{id: 7}, title: "t"}
+	tests := []struct {
+		name  string
+		opts  updatePullRequestOptions
+		setup func(*fakeAPI)
+	}{
+		{name: "nothing to update", opts: updatePullRequestOptions{idOptions: idOptions{id: 7}}},
+		{name: "missing file", opts: updatePullRequestOptions{idOptions: idOptions{id: 7}, markdownFilename: "/nonexistent/d.md"}},
+		{name: "get fails", opts: valid, setup: func(api *fakeAPI) { api.handleError("GET " + prPath) }},
+		{name: "update fails", opts: valid, setup: func(api *fakeAPI) {
+			api.handleJSON("GET "+prPath, prFullJSON)
+			api.handleError("PUT " + prPath)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			restore(t, &updatePullRequestOpts)
+			updatePullRequestOpts = tt.opts
+			newGitRepo(t, "git@bitbucket.org:ws/repo.git")
+			api := useFakeAPI(t)
+			if tt.setup != nil {
+				tt.setup(api)
+			}
+			if _, err := prCaptureOutput(t, func() error { return runUpdatePullRequest(nil, nil) }); err == nil {
+				t.Error("runUpdatePullRequest() error = nil, want error")
+			}
+		})
+	}
+}

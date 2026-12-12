@@ -1,7 +1,11 @@
 package command
 
 import (
+	"encoding/json"
+	"fmt"
+	"net/http"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -133,6 +137,137 @@ func TestBuildCommentThreads(t *testing.T) {
 			}
 			if !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("threads = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+const prCommentsPath = "/2.0/repositories/ws/repo/pullrequests/7/comments"
+
+// prServeCommentPages answers the comments endpoint with two pages: a
+// general comment with a reply, then an inline comment that was deleted.
+func prServeCommentPages(api *fakeAPI) {
+	api.handle("GET "+prCommentsPath, func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.URL.Query().Get("page") == "2" {
+			_, _ = fmt.Fprint(w, `{"values":[
+				{"id":3,"user":{"display_name":"Carol"},"created_on":"2026-01-01T02:00:00Z",
+				 "content":{"raw":"old"},"deleted":true,"inline":{"path":"main.go","to":12}}]}`)
+			return
+		}
+		_, _ = fmt.Fprintf(w, `{"values":[
+			{"id":1,"user":{"display_name":"Alex"},"created_on":"2026-01-01T00:00:00Z","content":{"raw":"First line\nSecond line"}},
+			{"id":2,"user":{"display_name":"Bob"},"created_on":"2026-01-01T01:00:00Z","content":{"raw":"Reply"},"parent":{"id":1}}],
+			"next":%q}`, api.URL(prCommentsPath+"?page=2"))
+	})
+}
+
+func TestRunListCommentsText(t *testing.T) {
+	restore(t, &listCommentsOpts)
+	listCommentsOpts = listCommentsOptions{idOptions: idOptions{id: 7}, format: commentFormatText}
+	newGitRepo(t, "git@bitbucket.org:ws/repo.git")
+	api := useFakeAPI(t)
+	prServeCommentPages(api)
+
+	out, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) })
+	if err != nil {
+		t.Fatalf("runListComments() error = %v", err)
+	}
+	assertContains(t, out,
+		"#1 Alex", "    First line\n    Second line",
+		"    #2 Bob", "        Reply",
+		"#3 Carol", "[main.go:12]", "(deleted)",
+	)
+	requests := api.requestsTo("GET " + prCommentsPath)
+	if len(requests) != 2 {
+		t.Fatalf("requests = %d, want 2 pages", len(requests))
+	}
+	if requests[0].Query != "pagelen=100" || requests[0].Auth != "Bearer test-token" {
+		t.Errorf("first request = %+v", requests[0])
+	}
+	if strings.Contains(out, "old") {
+		t.Errorf("content of a deleted comment is shown:\n%s", out)
+	}
+}
+
+func TestRunListCommentsJSON(t *testing.T) {
+	restore(t, &listCommentsOpts)
+	listCommentsOpts = listCommentsOptions{idOptions: idOptions{id: 7}, format: commentFormatJSON}
+	newGitRepo(t, "git@bitbucket.org:ws/repo.git")
+	api := useFakeAPI(t)
+	prServeCommentPages(api)
+
+	out, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) })
+	if err != nil {
+		t.Fatalf("runListComments() error = %v", err)
+	}
+	var comments []map[string]any
+	if err := json.Unmarshal([]byte(out), &comments); err != nil {
+		t.Fatalf("output is not a JSON array: %v\n%s", err, out)
+	}
+	if len(comments) != 3 {
+		t.Errorf("comments = %d, want 3", len(comments))
+	}
+}
+
+func TestRunListCommentsNone(t *testing.T) {
+	tests := []struct {
+		format string
+		want   string
+	}{
+		{format: commentFormatText, want: "There are no comments on pull request [7].\n"},
+		{format: commentFormatJSON, want: "[]\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.format, func(t *testing.T) {
+			restore(t, &listCommentsOpts)
+			listCommentsOpts = listCommentsOptions{idOptions: idOptions{id: 7}, format: tt.format}
+			newGitRepo(t, "git@bitbucket.org:ws/repo.git")
+			api := useFakeAPI(t)
+			api.handleJSON("GET "+prCommentsPath, `{"values":[]}`)
+
+			out, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) })
+			if err != nil {
+				t.Fatalf("runListComments() error = %v", err)
+			}
+			if out != tt.want {
+				t.Errorf("output = %q, want %q", out, tt.want)
+			}
+		})
+	}
+}
+
+func TestRunListCommentsErrors(t *testing.T) {
+	tests := []struct {
+		name   string
+		opts   listCommentsOptions
+		noRepo bool
+		setup  func(*fakeAPI)
+	}{
+		{name: "invalid format", opts: listCommentsOptions{idOptions: idOptions{id: 7}, format: "xml"}},
+		{name: "not a git repository", opts: listCommentsOptions{idOptions: idOptions{id: 7}, format: "text"}, noRepo: true},
+		{name: "API error", opts: listCommentsOptions{idOptions: idOptions{id: 7}, format: "text"}, setup: func(api *fakeAPI) {
+			api.handleError("GET " + prCommentsPath)
+		}},
+		{name: "not JSON", opts: listCommentsOptions{idOptions: idOptions{id: 7}, format: "text"}, setup: func(api *fakeAPI) {
+			api.handleJSON("GET "+prCommentsPath, `not json`)
+		}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			restore(t, &listCommentsOpts)
+			listCommentsOpts = tt.opts
+			if tt.noRepo {
+				prNoRepo(t)
+			} else {
+				newGitRepo(t, "git@bitbucket.org:ws/repo.git")
+			}
+			api := useFakeAPI(t)
+			if tt.setup != nil {
+				tt.setup(api)
+			}
+			if _, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) }); err == nil {
+				t.Error("runListComments() error = nil, want error")
 			}
 		})
 	}

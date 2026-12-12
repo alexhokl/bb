@@ -116,7 +116,7 @@ func runCheckout(_ *cobra.Command, _ []string) error {
 	}
 
 	if checkoutOpts.isShowStat {
-		stat, errStat := git.DiffStat(pr.Destination.Branch.Name, "")
+		stat, errStat := git.DiffStat(pr.Destination.Branch.Name, pr.Source.Branch.Name)
 		if errStat != nil {
 			return errStat
 		}
@@ -124,7 +124,7 @@ func runCheckout(_ *cobra.Command, _ []string) error {
 	}
 
 	if checkoutOpts.isShowDifftool {
-		errDifftool := git.Difftool(pr.Destination.Branch.Name, "")
+		errDifftool := git.Difftool(pr.Destination.Branch.Name, pr.Source.Branch.Name)
 		if errDifftool != nil {
 			return errDifftool
 		}

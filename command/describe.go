@@ -127,6 +127,9 @@ func parseActivityResponse(body []byte) ([]models.PullRequestActivity, error) {
 	}
 
 	// getting around a bug of the API
+	if len(list) == 0 {
+		return list, nil
+	}
 	updatedList := list[:len(list)-1]
 
 	return updatedList, nil

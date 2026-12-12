@@ -69,7 +69,7 @@ func runDecline(_ *cobra.Command, _ []string) error {
 		}
 		_, _, err = client.PullrequestsApi.RepositoriesWorkspaceRepoSlugPullrequestsPullRequestIdCommentsPost(
 			auth,
-			commentOpts.id,
+			declineOpts.id,
 			repo.Name,
 			repo.Org,
 			opts,

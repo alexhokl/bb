@@ -30,7 +30,7 @@ var listPullRequestCmd = &cobra.Command{
 func init() {
 	listCmd.AddCommand(listPullRequestCmd)
 
-	flags := listCmd.Flags()
+	flags := listPullRequestCmd.Flags()
 	flags.BoolVarP(&listPullRequestOpts.isQuiet, "quiet", "q", false, "List IDs only")
 	flags.BoolVar(&listPullRequestOpts.isInDetail, "detail", false, "List in detail")
 	flags.BoolVar(

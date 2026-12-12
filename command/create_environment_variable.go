@@ -42,6 +42,10 @@ func init() {
 }
 
 func runCreateEnvironmentVariables(_ *cobra.Command, _ []string) error {
+	if err := validateCreateEnvironmentVariableOptions(createEnvironmentVariableOpts); err != nil {
+		return err
+	}
+
 	auth, client, err := newAPIClient()
 	if err != nil {
 		return err

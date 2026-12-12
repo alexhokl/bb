@@ -41,7 +41,7 @@ func runDeleteEnvironment(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	envUUID, err := getUUIDFromEnvironmentName(repo, client, auth, listEnvironmentVariableOpts.name)
+	envUUID, err := getUUIDFromEnvironmentName(repo, client, auth, deleteEnvironmentOpts.name)
 	if err != nil {
 		return err
 	}

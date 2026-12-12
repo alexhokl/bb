@@ -75,9 +75,8 @@ func runListRepositories(_ *cobra.Command, _ []string) error {
 		if err != nil {
 			return fmt.Errorf("failed to call repositories API: %w", err)
 		}
-		defer resp.Body.Close()
-
 		body, err := io.ReadAll(resp.Body)
+		_ = resp.Body.Close()
 		if err != nil {
 			return fmt.Errorf("failed to read response body: %w", err)
 		}

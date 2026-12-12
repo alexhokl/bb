@@ -1,25 +1,91 @@
 version: '3'
 
+env:
+  APP_NAME: bb
+
+vars:
+  TAG_PREFIX: "v0.9."
+
 tasks:
   build:
     desc: Build without creating an executable
-    cmds:
-      - go build -o /dev/null
+    cmd: go build -o /dev/null ./...
+
+  install:
+    desc: Install
+    cmd: go install
 
   test:
     desc: Run unit tests
-    cmds:
-      - go test ./...
+    cmd: go test ./...
 
   coverage:
-    desc: Run unit tests and show package coverage
-    cmds:
-      - go test -cover ./...
+    desc: Run unit tests with coverage
+    cmd: go test --cover ./...
 
-  install:
-    desc: Install the binary locally
+  coverage-html:
+    desc: Run unit tests with coverage in HTML
+    cmd: go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out -o coverage.html
+
+  open-coverage-html:
+    desc: Run unit tests with coverage in HTML and open the HTML
     cmds:
-      - go install
+      - task: coverage-html
+      - open coverage.html
+
+  bench:
+    desc: Run benchmarks on CPU and memory
+    cmd: go test -run='^$' -bench=. -benchmem ./...
+
+  bench-profile:
+    desc: Run benchmarks of each package and write CPU and memory profiles to ./benchmarks
+    cmds:
+      - mkdir -p benchmarks
+      - |
+        out="$PWD/benchmarks"
+        dirs=$(grep -rl --include='*_test.go' '^func Benchmark' . | xargs -n1 dirname | sort -u)
+        if [ -z "$dirs" ]; then echo "No benchmarks found"; exit 0; fi
+        failed=""
+        for dir in $dirs; do
+          name=$(echo "${dir#./}" | tr / _); [ "$dir" = . ] && name=root
+          (cd "$dir" && go test -run='^$' -bench=. -benchmem \
+            -o "$out/$name.test" -memprofile "$out/$name.mem.prof" -cpuprofile "$out/$name.cpu.prof" .) || failed="$failed $dir"
+        done
+        if [ -n "$failed" ]; then echo "Benchmarks failed in:$failed"; exit 1; fi
+
+  lint:
+    desc: Lint
+    cmd: golangci-lint run
+
+  sec:
+    desc: Security check
+    cmd: gosec -exclude-generated ./...
+
+  tidy:
+    desc: Tidy up Go modules
+    cmd: go mod tidy
+
+  tag:
+    desc: Create a new git tag with incremented patch version ({{.TAG_PREFIX}}x)
+    silent: true
+    cmds:
+      - |
+        PATCH=$(git tag --list '{{.TAG_PREFIX}}*' | sed 's|^{{.TAG_PREFIX}}||' | grep -E '^[0-9]+$' | sort -n | tail -1)
+        NEW_TAG="{{.TAG_PREFIX}}$(( ${PATCH:--1} + 1 ))"
+        git tag "$NEW_TAG"
+        echo "Created tag $NEW_TAG"
+
+  clean:
+    desc: Remove build and test artefacts
+    cmd: rm -rf coverage.out coverage.html benchmarks
+
+  completion-mac:
+    desc: Generate bash completion and save to homebrew
+    cmd: $APP_NAME completion bash > /opt/homebrew/etc/bash_completion.d/$APP_NAME
+
+  completion-linux:
+    desc: Generate bash completion and save to configuration directory
+    cmd: $APP_NAME completion bash | sudo tee /etc/bash_completion.d/$APP_NAME
 
   completion:
     desc: Install bash completion

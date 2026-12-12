@@ -25,3 +25,6 @@ _testmain.go
 
 bb
 
+
+# test and benchmark output (task coverage-html, task bench-profile)
+coverage.html

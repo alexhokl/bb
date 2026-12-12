@@ -34,12 +34,12 @@ func TestRunCreatePullRequest(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleStatus("POST /2.0/repositories/ws/repo/pullrequests", http.StatusCreated, prFullJSON)
 
-			out, err := prCaptureOutput(t, func() error { return runCreate(nil, nil) })
+			out, err := captureStdout(t, func() error { return runCreate(nil, nil) })
 			if err != nil {
 				t.Fatalf("runCreate() error = %v", err)
 			}
 			assertContains(t, out, "Pull request created.", "7", "Add feature", "feature -> main")
-			body := prDecodeBody(t, api.lastRequestTo("POST /2.0/repositories/ws/repo/pullrequests"))
+			body := decodeJSONBody(t, api.lastRequestTo("POST /2.0/repositories/ws/repo/pullrequests"))
 			if body["title"] != tt.wantTitle {
 				t.Errorf("title = %v, want %q", body["title"], tt.wantTitle)
 			}
@@ -77,7 +77,7 @@ func TestRunCreatePullRequestErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runCreate(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runCreate(nil, nil) }); err == nil {
 				t.Error("runCreate() error = nil, want error")
 			}
 		})

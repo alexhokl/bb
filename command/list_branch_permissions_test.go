@@ -67,7 +67,7 @@ func TestRunListBranchPermissionsErrors(t *testing.T) {
 			listBranchPermissionsOpts = listBranchPermissionsOptions{workspace: "ws", slug: "repo"}
 			if tt.noGit {
 				listBranchPermissionsOpts = listBranchPermissionsOptions{}
-				repoNoGitRepo(t)
+				noGitRepo(t)
 			}
 			api := useFakeAPI(t)
 			if tt.status != 0 {

@@ -31,7 +31,7 @@ func TestRunCreateBranchPermission(t *testing.T) {
 	if req.Auth != "Bearer test-token" {
 		t.Errorf("Authorization = %q, want the saved token", req.Auth)
 	}
-	body := repoDecodeBody(t, req)
+	body := decodeJSONBody(t, req)
 	if body["kind"] != "require_approvals_to_merge" || body["branch_match_kind"] != "glob" || body["pattern"] != "main" || body["value"] != float64(2) {
 		t.Errorf("body = %v", body)
 	}
@@ -53,7 +53,7 @@ func TestRunCreateBranchPermissionFromGitRemote(t *testing.T) {
 	if _, err := captureStdout(t, func() error { return runCreateBranchPermission(nil, nil) }); err != nil {
 		t.Fatalf("runCreateBranchPermission() error = %v", err)
 	}
-	body := repoDecodeBody(t, api.lastRequestTo("POST "+repoBranchRestrictionsPath))
+	body := decodeJSONBody(t, api.lastRequestTo("POST "+repoBranchRestrictionsPath))
 	if body["branch_match_kind"] != "branching_model" || body["branch_type"] != "production" {
 		t.Errorf("body = %v", body)
 	}
@@ -81,7 +81,7 @@ func TestRunCreateBranchPermissionErrors(t *testing.T) {
 			restore(t, &createBranchPermissionOpts)
 			createBranchPermissionOpts = tt.opts
 			if tt.noGit {
-				repoNoGitRepo(t)
+				noGitRepo(t)
 			}
 			api := useFakeAPI(t)
 			if tt.status != 0 {

@@ -13,7 +13,7 @@ func TestRunListUsers(t *testing.T) {
 		{"type":"workspace_membership"},
 		{"type":"workspace_membership","user":{"display_name":"Bob","username":"bob","uuid":"{u-2}"}}]}`)
 
-	out, err := prCaptureOutput(t, func() error { return runListUsers(nil, nil) })
+	out, err := captureStdout(t, func() error { return runListUsers(nil, nil) })
 	if err != nil {
 		t.Fatalf("runListUsers() error = %v", err)
 	}
@@ -39,7 +39,7 @@ func TestRunListUsersErrors(t *testing.T) {
 			if tt.apiErr {
 				api.handleError("GET /2.0/workspaces/ws/members")
 			}
-			if _, err := prCaptureOutput(t, func() error { return runListUsers(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runListUsers(nil, nil) }); err == nil {
 				t.Error("runListUsers() error = nil, want error")
 			}
 		})

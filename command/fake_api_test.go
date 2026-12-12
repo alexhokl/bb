@@ -2,17 +2,20 @@ package command
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/fatih/color"
 	"github.com/spf13/viper"
 )
 
@@ -139,16 +142,19 @@ func (f *fakeAPI) keys() []string {
 	return keys
 }
 
-// captureStdout returns what fn writes to os.Stdout, and the error fn returns.
+// captureStdout returns what fn writes to os.Stdout, including what it
+// prints with github.com/fatih/color (whose Output otherwise keeps the
+// os.Stdout of program start), without colours so that the output does not
+// depend on the terminal, and the error fn returns.
 func captureStdout(t *testing.T, fn func() error) (string, error) {
 	t.Helper()
 	r, w, err := os.Pipe()
 	if err != nil {
 		t.Fatalf("os.Pipe() error = %v", err)
 	}
-	original := os.Stdout
-	os.Stdout = w
-	defer func() { os.Stdout = original }()
+	originalStdout, originalOutput, originalNoColor := os.Stdout, color.Output, color.NoColor
+	os.Stdout, color.Output, color.NoColor = w, w, true
+	defer func() { os.Stdout, color.Output, color.NoColor = originalStdout, originalOutput, originalNoColor }()
 
 	done := make(chan string)
 	go func() {
@@ -170,6 +176,35 @@ func assertContains(t *testing.T, out string, wants ...string) {
 			t.Errorf("output does not contain %q:\n%s", want, out)
 		}
 	}
+}
+
+// writeTempFile writes content to name in a temporary directory and returns
+// its path.
+func writeTempFile(t *testing.T, name, content string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), name)
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatalf("WriteFile() error = %v", err)
+	}
+	return path
+}
+
+// decodeJSONBody decodes the JSON object body of a request received by the
+// fake API.
+func decodeJSONBody(t *testing.T, r fakeRequest) map[string]any {
+	t.Helper()
+	var body map[string]any
+	if err := json.Unmarshal([]byte(r.Body), &body); err != nil {
+		t.Fatalf("body of %s is not a JSON object: %v (%q)", r.Key, err, r.Body)
+	}
+	return body
+}
+
+// noGitRepo makes an empty directory (not a git repository) the working
+// directory for the duration of the test.
+func noGitRepo(t *testing.T) {
+	t.Helper()
+	t.Chdir(t.TempDir())
 }
 
 // resetViper clears viper before and after the test.

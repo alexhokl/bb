@@ -53,7 +53,7 @@ func TestRunUpdateProjectAddPermission(t *testing.T) {
 	}
 	assertContains(t, out, "Permission granted: Developers -> write (devs)")
 	req := api.lastRequestTo("PUT " + repoProjectGroupPermissionPath)
-	if body := repoDecodeBody(t, req); body["permission"] != "write" || len(body) != 1 {
+	if body := decodeJSONBody(t, req); body["permission"] != "write" || len(body) != 1 {
 		t.Errorf("body = %v, want only the permission", body)
 	}
 	if req.Auth != "Bearer test-token" {

@@ -19,7 +19,7 @@ func TestRunDescribe(t *testing.T) {
 	api.handleJSON("GET "+prPath, prFullJSON)
 	api.handleJSON("GET "+prPath+"/activity", activitiesJSON)
 
-	out, err := prCaptureOutput(t, func() error { return runDescribe(nil, nil) })
+	out, err := captureStdout(t, func() error { return runDescribe(nil, nil) })
 	if err != nil {
 		t.Fatalf("runDescribe() error = %v", err)
 	}
@@ -60,7 +60,7 @@ func TestRunDescribeErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			out, err := prCaptureOutput(t, func() error { return runDescribe(nil, nil) })
+			out, err := captureStdout(t, func() error { return runDescribe(nil, nil) })
 			if tt.name == "no activity" {
 				// A pull request without activity is described, not an error.
 				if err != nil {

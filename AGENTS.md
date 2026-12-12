@@ -123,14 +123,35 @@ type User struct {
 
 ### API Client Usage Pattern
 ```go
-savedToken, err := authhelper.LoadTokenFromViper()
+auth, client, err := newAPIClient()
 if err != nil {
     return err
 }
-auth := context.WithValue(context.Background(), swagger.ContextAccessToken, savedToken.AccessToken)
-config := swagger.NewConfiguration()
-client := swagger.NewAPIClient(config)
 ```
+
+`newAPIClient` (`command/client.go`) loads the saved token and builds the
+swagger client against `apiBaseURL`. Every other API call (raw `net/http`
+requests, `pipelineapi`, `deploykeyapi`, `gpgapi`) builds its URL from
+`apiBaseURL` too (`apiV2URL()` for `/2.0`, `apiBaseURL + "/1.0/..."` for the
+1.0 group API); never hard-code `https://api.bitbucket.org`, or tests cannot
+reach the call. `accessToken(auth)` gives the token for raw requests.
+
+### Tests
+- Commands are tested end to end against a fake Bitbucket API:
+  `useFakeAPI(t)` (`command/fake_api_test.go`) points `apiBaseURL` at an
+  `httptest` server and saves a token in viper. Register responses with
+  `handleJSON`/`handleStatus`/`handleError("METHOD /2.0/path")`; an
+  unregistered request fails the test. Assert requests with
+  `lastRequestTo`/`requestsTo` and `decodeJSONBody`.
+- `newGitRepo(t, originURL)` makes a temporary git repository with a
+  Bitbucket origin the working directory; `prNewRepoWithRemote` adds a local
+  bare origin so fetch, pull and push work offline.
+- Command options are package-level structs: set them after
+  `restore(t, &xxxOpts)`. Capture output with `captureStdout`, which also
+  captures `fatih/color` output, without colours.
+- Not unit tested: the OAuth flow of `login`, token refresh (the
+  `bitbucket.Endpoint` token URL is fixed), and paths launching a browser or
+  diff tool.
 
 ## Important Notes
 

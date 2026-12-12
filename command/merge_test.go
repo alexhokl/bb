@@ -60,13 +60,13 @@ func TestRunMerge(t *testing.T) {
 			api.handleJSON("GET "+prPath, prFullJSON)
 			api.handleJSON("POST "+prPath+"/merge", prFullJSON)
 
-			out, err := prCaptureOutput(t, func() error { return runMerge(nil, nil) })
+			out, err := captureStdout(t, func() error { return runMerge(nil, nil) })
 			if err != nil {
 				t.Fatalf("runMerge() error = %v", err)
 			}
 			assertContains(t, out, "Merged pull request [7].")
 			req := api.lastRequestTo("POST " + prPath + "/merge")
-			body := prDecodeBody(t, req)
+			body := decodeJSONBody(t, req)
 			if body["merge_strategy"] != tt.wantStrategy {
 				t.Errorf("merge_strategy = %v, want %q", body["merge_strategy"], tt.wantStrategy)
 			}
@@ -128,7 +128,7 @@ func TestRunMergeErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			_, err := prCaptureOutput(t, func() error { return runMerge(nil, nil) })
+			_, err := captureStdout(t, func() error { return runMerge(nil, nil) })
 			if err == nil {
 				t.Fatal("runMerge() error = nil, want error")
 			}

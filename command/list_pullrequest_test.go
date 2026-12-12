@@ -35,7 +35,7 @@ func TestRunListPullRequest(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleJSON("GET "+prListPath, prListJSON)
 
-			out, err := prCaptureOutput(t, func() error { return runListPullRequest(nil, nil) })
+			out, err := captureStdout(t, func() error { return runListPullRequest(nil, nil) })
 			if err != nil {
 				t.Fatalf("runListPullRequest() error = %v", err)
 			}
@@ -59,7 +59,7 @@ func TestRunListPullRequestNone(t *testing.T) {
 	api := useFakeAPI(t)
 	api.handleJSON("GET "+prListPath, `{"values":[]}`)
 
-	out, err := prCaptureOutput(t, func() error { return runListPullRequest(nil, nil) })
+	out, err := captureStdout(t, func() error { return runListPullRequest(nil, nil) })
 	if err != nil {
 		t.Fatalf("runListPullRequest() error = %v", err)
 	}
@@ -82,7 +82,7 @@ func TestRunListPullRequestErrors(t *testing.T) {
 			restore(t, &listPullRequestOpts)
 			listPullRequestOpts = tt.opts
 			if tt.noRepo {
-				prNoRepo(t)
+				noGitRepo(t)
 			} else {
 				newGitRepo(t, "git@bitbucket.org:ws/repo.git")
 			}
@@ -90,7 +90,7 @@ func TestRunListPullRequestErrors(t *testing.T) {
 			if tt.apiErr {
 				api.handleError("GET " + prListPath)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runListPullRequest(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runListPullRequest(nil, nil) }); err == nil {
 				t.Error("runListPullRequest() error = nil, want error")
 			}
 		})

@@ -14,7 +14,7 @@ func TestRunListSSHKeysFollowsPagination(t *testing.T) {
 		`{"values":[{"uuid":"{k2}"}],"next":"`+api.URL("/2.0/ssh-keys-page-3")+`"}`)
 	api.handleJSON("GET /2.0/ssh-keys-page-3", `{"values":[{"uuid":"{k3}","comment":"desktop"}]}`)
 
-	out, err := keysCaptureStdout(t, func() error { return runListSSHKeys(nil, nil) })
+	out, err := captureStdout(t, func() error { return runListSSHKeys(nil, nil) })
 	if err != nil {
 		t.Fatalf("runListSSHKeys() error = %v", err)
 	}
@@ -61,7 +61,7 @@ func TestRunListSSHKeysErrors(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			api := useFakeAPI(t)
 			tt.setup(api)
-			_, err := keysCaptureStdout(t, func() error { return runListSSHKeys(nil, nil) })
+			_, err := captureStdout(t, func() error { return runListSSHKeys(nil, nil) })
 			if err == nil {
 				t.Fatal("runListSSHKeys() error = nil, want error")
 			}

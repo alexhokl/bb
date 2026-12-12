@@ -22,7 +22,7 @@ func TestRunCreateEnvironmentVariables(t *testing.T) {
 		{
 			name: "value from file",
 			opts: func(t *testing.T) createEnvironmentVariableOptions {
-				return createEnvironmentVariableOptions{name: "Production", key: "CERT", valueFilePath: keysWriteFile(t, "cert.pem", "-----BEGIN-----")}
+				return createEnvironmentVariableOptions{name: "Production", key: "CERT", valueFilePath: writeTempFile(t, "cert.pem", "-----BEGIN-----")}
 			},
 			wantValue: "-----BEGIN-----",
 		},

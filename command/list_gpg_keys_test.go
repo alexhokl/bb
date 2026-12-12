@@ -9,7 +9,7 @@ func TestRunListGpgKeys(t *testing.T) {
 		`{"values":[{"fingerprint":"AAAA","key_id":"1111","name":"laptop"}],"next":"`+api.URL("/2.0/gpg-keys-page-2")+`"}`)
 	api.handleJSON("GET /2.0/gpg-keys-page-2", `{"values":[{"fingerprint":"BBBB"}]}`)
 
-	out, err := keysCaptureStdout(t, func() error { return runListGpgKeys(nil, nil) })
+	out, err := captureStdout(t, func() error { return runListGpgKeys(nil, nil) })
 	if err != nil {
 		t.Fatalf("runListGpgKeys() error = %v", err)
 	}
@@ -35,7 +35,7 @@ func TestRunListGpgKeysErrors(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			api := useFakeAPI(t)
 			tt.setup(api)
-			if _, err := keysCaptureStdout(t, func() error { return runListGpgKeys(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runListGpgKeys(nil, nil) }); err == nil {
 				t.Error("runListGpgKeys() error = nil, want error")
 			}
 		})

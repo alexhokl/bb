@@ -35,7 +35,7 @@ func TestRunCreateUserGroup(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleStatus("POST "+repoGroupsPath, status, `{"name":"Dev Team","slug":"dev-team"}`)
 
-			out, err := repoCaptureStdout(t, func() error { return runCreateUserGroup(nil, nil) })
+			out, err := captureStdout(t, func() error { return runCreateUserGroup(nil, nil) })
 			if err != nil {
 				t.Fatalf("runCreateUserGroup() error = %v", err)
 			}

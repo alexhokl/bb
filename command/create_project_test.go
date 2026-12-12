@@ -53,7 +53,7 @@ func TestRunCreateProject(t *testing.T) {
 			if req.Auth != "Bearer test-token" {
 				t.Errorf("Authorization = %q, want the saved token", req.Auth)
 			}
-			body := repoDecodeBody(t, req)
+			body := decodeJSONBody(t, req)
 			if body["name"] != "Project" || body["key"] != "PROJ" || body["is_private"] != tt.opts.isPrivate {
 				t.Errorf("body = %v", body)
 			}

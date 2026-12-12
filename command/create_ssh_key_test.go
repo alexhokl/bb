@@ -27,7 +27,7 @@ func TestRunCreateSSHKey(t *testing.T) {
 			api.handleJSON("GET "+keysUserPath, keysUserJSON)
 			api.handleStatus("POST "+keysSSHKeysPath, 201, `{"uuid":"{k1}","comment":"laptop","label":"laptop"}`)
 
-			out, err := keysCaptureStdout(t, func() error { return runCreateSSHKey(nil, nil) })
+			out, err := captureStdout(t, func() error { return runCreateSSHKey(nil, nil) })
 			if err != nil {
 				t.Fatalf("runCreateSSHKey() error = %v", err)
 			}
@@ -75,7 +75,7 @@ func TestRunCreateSSHKeyErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := keysCaptureStdout(t, func() error { return runCreateSSHKey(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runCreateSSHKey(nil, nil) }); err == nil {
 				t.Error("runCreateSSHKey() error = nil, want error")
 			}
 		})

@@ -29,7 +29,7 @@ func TestRunListJiraIDs(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleJSON("GET "+prCommitsPath, prCommitsJSON)
 
-			out, err := prCaptureOutput(t, func() error { return runListJiraIDs(nil, nil) })
+			out, err := captureStdout(t, func() error { return runListJiraIDs(nil, nil) })
 			if err != nil {
 				t.Fatalf("runListJiraIDs() error = %v", err)
 			}
@@ -60,7 +60,7 @@ func TestRunListJiraIDsErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runListJiraIDs(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runListJiraIDs(nil, nil) }); err == nil {
 				t.Error("runListJiraIDs() error = nil, want error")
 			}
 		})

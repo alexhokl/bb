@@ -45,7 +45,7 @@ func TestRunUpdateRepository(t *testing.T) {
 				}
 			}
 
-			body := repoDecodeBody(t, api.lastRequestTo("PUT /2.0/repositories/ws/repo"))
+			body := decodeJSONBody(t, api.lastRequestTo("PUT /2.0/repositories/ws/repo"))
 			project, _ := body["project"].(map[string]any)
 			if project == nil || project["key"] != "PROJ" {
 				t.Errorf("body project = %v, want key PROJ", body["project"])

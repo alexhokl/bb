@@ -52,7 +52,7 @@ func TestGetRepositoryInfoFromCurrentPathErrors(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			if tt.noRepo {
-				prNoRepo(t)
+				noGitRepo(t)
 			} else {
 				newGitRepo(t, tt.origin)
 			}
@@ -182,7 +182,7 @@ func TestCommandsAreRegistered(t *testing.T) {
 }
 
 func TestListCmdWithoutSubject(t *testing.T) {
-	out, _ := prCaptureOutput(t, func() error {
+	out, _ := captureStdout(t, func() error {
 		listCmd.Run(listCmd, nil)
 		return nil
 	})

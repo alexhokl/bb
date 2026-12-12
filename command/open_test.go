@@ -25,7 +25,7 @@ func TestRunOpenErrors(t *testing.T) {
 			restore(t, &idOpts)
 			idOpts = idOptions{id: tt.id}
 			if tt.noRepo {
-				prNoRepo(t)
+				noGitRepo(t)
 			} else {
 				newGitRepo(t, "git@bitbucket.org:ws/repo.git")
 			}
@@ -33,7 +33,7 @@ func TestRunOpenErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runOpen(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runOpen(nil, nil) }); err == nil {
 				t.Error("runOpen() error = nil, want error")
 			}
 		})

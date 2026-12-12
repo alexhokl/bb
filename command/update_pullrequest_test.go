@@ -130,7 +130,7 @@ func TestRunUpdatePullRequest(t *testing.T) {
 		{
 			name: "file appended to description",
 			opts: func(t *testing.T) updatePullRequestOptions {
-				return updatePullRequestOptions{idOptions: idOptions{id: 7}, markdownFilename: prWriteFile(t, "d.md", "More"), isAppend: true}
+				return updatePullRequestOptions{idOptions: idOptions{id: 7}, markdownFilename: writeTempFile(t, "d.md", "More"), isAppend: true}
 			},
 			wantTitle: "Add feature",
 			wantDesc:  "Current description\n\nMore",
@@ -145,12 +145,12 @@ func TestRunUpdatePullRequest(t *testing.T) {
 			api.handleJSON("GET "+prPath, prFullJSON)
 			api.handleJSON("PUT "+prPath, prFullJSON)
 
-			out, err := prCaptureOutput(t, func() error { return runUpdatePullRequest(nil, nil) })
+			out, err := captureStdout(t, func() error { return runUpdatePullRequest(nil, nil) })
 			if err != nil {
 				t.Fatalf("runUpdatePullRequest() error = %v", err)
 			}
 			assertContains(t, out, "Updated pull request [7].", "Add feature", "feature -> main")
-			body := prDecodeBody(t, api.lastRequestTo("PUT "+prPath))
+			body := decodeJSONBody(t, api.lastRequestTo("PUT "+prPath))
 			if body["title"] != tt.wantTitle {
 				t.Errorf("title = %v, want %q", body["title"], tt.wantTitle)
 			}
@@ -185,7 +185,7 @@ func TestRunUpdatePullRequestErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runUpdatePullRequest(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runUpdatePullRequest(nil, nil) }); err == nil {
 				t.Error("runUpdatePullRequest() error = nil, want error")
 			}
 		})

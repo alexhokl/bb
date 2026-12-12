@@ -34,7 +34,7 @@ func TestRunDeleteBranchPermissionErrors(t *testing.T) {
 			restore(t, &deleteBranchPermissionOpts)
 			deleteBranchPermissionOpts = tt.opts
 			if tt.noGit {
-				repoNoGitRepo(t)
+				noGitRepo(t)
 			}
 			api := useFakeAPI(t)
 			if tt.status != 0 {

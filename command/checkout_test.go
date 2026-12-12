@@ -26,7 +26,7 @@ func TestRunCheckout(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleJSON("GET "+prPath, prFullJSON)
 
-			out, err := prCaptureOutput(t, func() error { return runCheckout(nil, nil) })
+			out, err := captureStdout(t, func() error { return runCheckout(nil, nil) })
 			if err != nil {
 				t.Fatalf("runCheckout() error = %v\n%s", err, out)
 			}
@@ -72,7 +72,7 @@ func TestRunCheckoutErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runCheckout(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runCheckout(nil, nil) }); err == nil {
 				t.Error("runCheckout() error = nil, want error")
 			}
 		})

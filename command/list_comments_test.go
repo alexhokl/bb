@@ -169,7 +169,7 @@ func TestRunListCommentsText(t *testing.T) {
 	api := useFakeAPI(t)
 	prServeCommentPages(api)
 
-	out, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) })
+	out, err := captureStdout(t, func() error { return runListComments(nil, nil) })
 	if err != nil {
 		t.Fatalf("runListComments() error = %v", err)
 	}
@@ -197,7 +197,7 @@ func TestRunListCommentsJSON(t *testing.T) {
 	api := useFakeAPI(t)
 	prServeCommentPages(api)
 
-	out, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) })
+	out, err := captureStdout(t, func() error { return runListComments(nil, nil) })
 	if err != nil {
 		t.Fatalf("runListComments() error = %v", err)
 	}
@@ -226,7 +226,7 @@ func TestRunListCommentsNone(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleJSON("GET "+prCommentsPath, `{"values":[]}`)
 
-			out, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) })
+			out, err := captureStdout(t, func() error { return runListComments(nil, nil) })
 			if err != nil {
 				t.Fatalf("runListComments() error = %v", err)
 			}
@@ -258,7 +258,7 @@ func TestRunListCommentsErrors(t *testing.T) {
 			restore(t, &listCommentsOpts)
 			listCommentsOpts = tt.opts
 			if tt.noRepo {
-				prNoRepo(t)
+				noGitRepo(t)
 			} else {
 				newGitRepo(t, "git@bitbucket.org:ws/repo.git")
 			}
@@ -266,7 +266,7 @@ func TestRunListCommentsErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runListComments(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runListComments(nil, nil) }); err == nil {
 				t.Error("runListComments() error = nil, want error")
 			}
 		})

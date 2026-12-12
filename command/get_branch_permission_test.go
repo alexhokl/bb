@@ -37,7 +37,7 @@ func TestRunGetBranchPermissionErrors(t *testing.T) {
 			restore(t, &getBranchPermissionOpts)
 			getBranchPermissionOpts = tt.opts
 			if tt.noGit {
-				repoNoGitRepo(t)
+				noGitRepo(t)
 			}
 			api := useFakeAPI(t)
 			if tt.status != 0 {

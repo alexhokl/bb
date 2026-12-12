@@ -38,7 +38,7 @@ func TestRunListUserGroups(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleJSON("GET "+repoGroupsPath, tt.response)
 
-			out, err := repoCaptureStdout(t, func() error { return runListUserGroups(nil, nil) })
+			out, err := captureStdout(t, func() error { return runListUserGroups(nil, nil) })
 			if err != nil {
 				t.Fatalf("runListUserGroups() error = %v", err)
 			}

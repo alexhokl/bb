@@ -10,7 +10,7 @@ func TestRunGetUser(t *testing.T) {
 	api := useFakeAPI(t)
 	api.handleJSON("GET /2.0/users/{u-2}", `{"display_name":"Bob","username":"bob"}`)
 
-	out, err := prCaptureOutput(t, func() error { return runGetUser(nil, nil) })
+	out, err := captureStdout(t, func() error { return runGetUser(nil, nil) })
 	if err != nil {
 		t.Fatalf("runGetUser() error = %v", err)
 	}
@@ -36,7 +36,7 @@ func TestRunGetUserErrors(t *testing.T) {
 			if tt.apiErr {
 				api.handleError("GET /2.0/users/{u-2}")
 			}
-			if _, err := prCaptureOutput(t, func() error { return runGetUser(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runGetUser(nil, nil) }); err == nil {
 				t.Error("runGetUser() error = nil, want error")
 			}
 		})

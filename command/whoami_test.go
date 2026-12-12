@@ -8,7 +8,7 @@ func TestRunWhoami(t *testing.T) {
 	api := useFakeAPI(t)
 	api.handleJSON("GET /2.0/user", `{"display_name":"Alex Ho","username":"alex","uuid":"{u-1}"}`)
 
-	out, err := prCaptureOutput(t, func() error { return runWhoami(nil, nil) })
+	out, err := captureStdout(t, func() error { return runWhoami(nil, nil) })
 	if err != nil {
 		t.Fatalf("runWhoami() error = %v", err)
 	}
@@ -23,7 +23,7 @@ func TestRunWhoami(t *testing.T) {
 func TestRunWhoamiError(t *testing.T) {
 	api := useFakeAPI(t)
 	api.handleError("GET /2.0/user")
-	if _, err := prCaptureOutput(t, func() error { return runWhoami(nil, nil) }); err == nil {
+	if _, err := captureStdout(t, func() error { return runWhoami(nil, nil) }); err == nil {
 		t.Error("runWhoami() error = nil, want error")
 	}
 }
@@ -34,7 +34,7 @@ func TestRunCommandsNotLoggedInWithoutToken(t *testing.T) {
 	api := useFakeAPI(t)
 	resetViper(t)
 	api.handleStatus("GET /2.0/user", 401, `{"type":"error","error":{"message":"Unauthorized"}}`)
-	if _, err := prCaptureOutput(t, func() error { return runWhoami(nil, nil) }); err == nil {
+	if _, err := captureStdout(t, func() error { return runWhoami(nil, nil) }); err == nil {
 		t.Error("runWhoami() error = nil, want error")
 	}
 	if got := api.lastRequestTo("GET /2.0/user").Auth; got != "Bearer" {

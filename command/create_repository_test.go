@@ -41,7 +41,7 @@ func TestRunCreateRepository(t *testing.T) {
 	if req.Auth != "Bearer test-token" {
 		t.Errorf("Authorization = %q, want the saved token", req.Auth)
 	}
-	body := repoDecodeBody(t, req)
+	body := decodeJSONBody(t, req)
 	if body["type"] != "repository" || body["name"] != "repo" || body["description"] != "A repo" || body["is_private"] != true || body["scm"] != "git" {
 		t.Errorf("body = %v", body)
 	}

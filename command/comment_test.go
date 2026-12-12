@@ -21,7 +21,7 @@ func TestRunComment(t *testing.T) {
 		{
 			name: "markdown file",
 			opts: func(t *testing.T) commentOptions {
-				return commentOptions{idOptions: idOptions{id: 7}, markdownFilename: prWriteFile(t, "c.md", "# Review\n\n- fine\n")}
+				return commentOptions{idOptions: idOptions{id: 7}, markdownFilename: writeTempFile(t, "c.md", "# Review\n\n- fine\n")}
 			},
 			want: "# Review\n\n- fine\n",
 		},
@@ -34,12 +34,12 @@ func TestRunComment(t *testing.T) {
 			api := useFakeAPI(t)
 			api.handleStatus("POST "+prPath+"/comments", http.StatusCreated, `{"id":1}`)
 
-			out, err := prCaptureOutput(t, func() error { return runComment(nil, nil) })
+			out, err := captureStdout(t, func() error { return runComment(nil, nil) })
 			if err != nil {
 				t.Fatalf("runComment() error = %v", err)
 			}
 			assertContains(t, out, "Added comment to pull request [7].")
-			if got := prRaw(prDecodeBody(t, api.lastRequestTo("POST "+prPath+"/comments")), "content"); got != tt.want {
+			if got := prRaw(decodeJSONBody(t, api.lastRequestTo("POST "+prPath+"/comments")), "content"); got != tt.want {
 				t.Errorf("comment = %q, want %q", got, tt.want)
 			}
 		})
@@ -67,7 +67,7 @@ func TestRunCommentErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runComment(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runComment(nil, nil) }); err == nil {
 				t.Error("runComment() error = nil, want error")
 			}
 		})

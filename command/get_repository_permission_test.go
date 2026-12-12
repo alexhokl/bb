@@ -80,7 +80,7 @@ func TestRunGetRepositoryPermissionErrors(t *testing.T) {
 			getRepositoryPermissionOpts = getRepositoryPermissionOptions{workspace: "ws", slug: "repo"}
 			if tt.noGit {
 				getRepositoryPermissionOpts = getRepositoryPermissionOptions{}
-				repoNoGitRepo(t)
+				noGitRepo(t)
 			}
 			api := useFakeAPI(t)
 			if tt.status != 0 {

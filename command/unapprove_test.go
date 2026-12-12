@@ -12,7 +12,7 @@ func TestRunUnapprove(t *testing.T) {
 	api := useFakeAPI(t)
 	api.handleStatus("DELETE "+prPath+"/approve", http.StatusNoContent, "")
 
-	out, err := prCaptureOutput(t, func() error { return runUnapprove(nil, nil) })
+	out, err := captureStdout(t, func() error { return runUnapprove(nil, nil) })
 	if err != nil {
 		t.Fatalf("runUnapprove() error = %v", err)
 	}
@@ -38,7 +38,7 @@ func TestRunUnapproveErrors(t *testing.T) {
 			restore(t, &idOpts)
 			idOpts = idOptions{id: tt.id}
 			if tt.noRepo {
-				prNoRepo(t)
+				noGitRepo(t)
 			} else {
 				newGitRepo(t, "git@bitbucket.org:ws/repo.git")
 			}
@@ -46,7 +46,7 @@ func TestRunUnapproveErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := prCaptureOutput(t, func() error { return runUnapprove(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runUnapprove(nil, nil) }); err == nil {
 				t.Error("runUnapprove() error = nil, want error")
 			}
 		})

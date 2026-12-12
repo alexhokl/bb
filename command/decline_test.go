@@ -24,7 +24,7 @@ func TestRunDecline(t *testing.T) {
 			api.handleJSON("POST "+prPath+"/decline", prFullJSON)
 			api.handleStatus("POST "+prPath+"/comments", http.StatusCreated, `{"id":1}`)
 
-			out, err := prCaptureOutput(t, func() error { return runDecline(nil, nil) })
+			out, err := captureStdout(t, func() error { return runDecline(nil, nil) })
 			if err != nil {
 				t.Fatalf("runDecline() error = %v", err)
 			}
@@ -40,7 +40,7 @@ func TestRunDecline(t *testing.T) {
 			if len(comments) != 1 {
 				t.Fatalf("comment requests = %d, want 1 (requests: %v)", len(comments), api.keys())
 			}
-			if got := prRaw(prDecodeBody(t, comments[0]), "content"); got != tt.message {
+			if got := prRaw(decodeJSONBody(t, comments[0]), "content"); got != tt.message {
 				t.Errorf("comment = %v, want %q", got, tt.message)
 			}
 		})
@@ -66,7 +66,7 @@ func TestRunDeclineErrors(t *testing.T) {
 			newGitRepo(t, "git@bitbucket.org:ws/repo.git")
 			api := useFakeAPI(t)
 			tt.setup(api)
-			if _, err := prCaptureOutput(t, func() error { return runDecline(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runDecline(nil, nil) }); err == nil {
 				t.Error("runDecline() error = nil, want error")
 			}
 		})

@@ -36,7 +36,7 @@ func TestRunUpdateBranchPermission(t *testing.T) {
 				t.Fatalf("runUpdateBranchPermission() error = %v", err)
 			}
 			assertContains(t, out, "Branch permission rule 42 updated successfully")
-			body := repoDecodeBody(t, api.lastRequestTo("PUT "+repoBranchRestrictionsPath+"/42"))
+			body := decodeJSONBody(t, api.lastRequestTo("PUT "+repoBranchRestrictionsPath+"/42"))
 			for k, v := range tt.want {
 				if body[k] != v {
 					t.Errorf("body[%s] = %v, want %v", k, body[k], v)
@@ -69,7 +69,7 @@ func TestRunUpdateBranchPermissionErrors(t *testing.T) {
 			restore(t, &updateBranchPermissionOpts)
 			updateBranchPermissionOpts = tt.opts
 			if tt.noGit {
-				repoNoGitRepo(t)
+				noGitRepo(t)
 			}
 			api := useFakeAPI(t)
 			if tt.status != 0 {

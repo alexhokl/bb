@@ -4,11 +4,8 @@ import (
 	"fmt"
 	"net/http"
 	"os"
-	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/fatih/color"
 )
 
 // Paths of the fake API used by the pipeline, environment and key command
@@ -64,17 +61,6 @@ func keysUseRepo(t *testing.T) *fakeAPI {
 	return useFakeAPI(t)
 }
 
-// keysWriteFile writes content to a file in a temporary directory and
-// returns its path.
-func keysWriteFile(t *testing.T, name, content string) string {
-	t.Helper()
-	path := filepath.Join(t.TempDir(), name)
-	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
-		t.Fatalf("WriteFile() error = %v", err)
-	}
-	return path
-}
-
 // keysPipeStdin replaces os.Stdin with a pipe holding content for the
 // duration of the test.
 func keysPipeStdin(t *testing.T, content string) {
@@ -93,19 +79,6 @@ func keysPipeStdin(t *testing.T, content string) {
 		t.Fatalf("write stdin: %v", err)
 	}
 	_ = w.Close()
-}
-
-// keysCaptureStdout is captureStdout that also captures output written
-// through fatih/color, whose Output keeps the os.Stdout of program start,
-// without colours so that the output does not depend on the terminal.
-func keysCaptureStdout(t *testing.T, fn func() error) (string, error) {
-	t.Helper()
-	return captureStdout(t, func() error {
-		originalOutput, originalNoColor := color.Output, color.NoColor
-		color.Output, color.NoColor = os.Stdout, true
-		defer func() { color.Output, color.NoColor = originalOutput, originalNoColor }()
-		return fn()
-	})
 }
 
 // keysUserJSON is the current user of the fake API.

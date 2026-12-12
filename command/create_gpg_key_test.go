@@ -29,7 +29,7 @@ func TestRunCreateGpgKey(t *testing.T) {
 			api.handleJSON("GET "+keysUserPath, keysUserJSON)
 			api.handleStatus("POST "+keysGpgKeysPath, 201, `{"fingerprint":"ABCD1234","key_id":"1234","name":"laptop"}`)
 
-			out, err := keysCaptureStdout(t, func() error { return runCreateGpgKey(nil, nil) })
+			out, err := captureStdout(t, func() error { return runCreateGpgKey(nil, nil) })
 			if err != nil {
 				t.Fatalf("runCreateGpgKey() error = %v", err)
 			}
@@ -80,7 +80,7 @@ func TestRunCreateGpgKeyErrors(t *testing.T) {
 			if tt.setup != nil {
 				tt.setup(api)
 			}
-			if _, err := keysCaptureStdout(t, func() error { return runCreateGpgKey(nil, nil) }); err == nil {
+			if _, err := captureStdout(t, func() error { return runCreateGpgKey(nil, nil) }); err == nil {
 				t.Error("runCreateGpgKey() error = nil, want error")
 			}
 		})

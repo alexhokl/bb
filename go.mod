@@ -3,14 +3,14 @@ module github.com/alexhokl/bb
 go 1.27.5
 
 require (
-	github.com/alexhokl/helper v0.0.93
+	github.com/alexhokl/helper v0.0.102
 	github.com/antihax/optional v1.0.0
 	github.com/fatih/color v1.18.0
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	github.com/spf13/viper v1.21.0
 	golang.org/x/net v0.65.0
-	golang.org/x/oauth2 v0.35.0
+	golang.org/x/oauth2 v0.37.0
 )
 
 require (

@@ -53,7 +53,7 @@ func runOpen(_ *cobra.Command, _ []string) error {
 	}
 
 	cmdName, cmdArgs := clihelper.GetOpenCommand(pr.Links.Html.Href)
-	_, errOpen := exec.Command(cmdName, cmdArgs...).Output()
+	_, errOpen := exec.Command(cmdName, cmdArgs...).Output() // #nosec G204 -- opener binary chosen by clihelper.GetOpenCommand; URL is a single argument
 	if errOpen != nil {
 		return errOpen
 	}

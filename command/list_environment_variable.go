@@ -30,7 +30,7 @@ func init() {
 	flags := listEnvironmentVariableCmd.Flags()
 	flags.StringVar(&listEnvironmentVariableOpts.name, "env", "", "name of environment")
 
-	listEnvironmentVariableCmd.MarkFlagRequired("env")
+	_ = listEnvironmentVariableCmd.MarkFlagRequired("env")
 }
 
 func runListEnvironmentVariables(_ *cobra.Command, _ []string) error {

@@ -135,7 +135,7 @@ func getPullRequestComments(workspace, slug string, id int32) ([]swagger.Pullreq
 			return nil, fmt.Errorf("failed to call pull request comments API: %w", err)
 		}
 		body, err := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		_ = resp.Body.Close()
 		if err != nil {
 			return nil, fmt.Errorf("failed to read response body: %w", err)
 		}

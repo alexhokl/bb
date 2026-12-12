@@ -178,7 +178,7 @@ func printBranchPermissionsTable(permissions []branchPermission) {
 		row := branchPermissionTableRow(&permissions[i])
 		fmt.Fprintln(w, strings.Join(row, "\t"))
 	}
-	w.Flush()
+	_ = w.Flush()
 }
 
 func callBranchPermissionsAPI(method, url string, body []byte) (*http.Response, []byte, error) {

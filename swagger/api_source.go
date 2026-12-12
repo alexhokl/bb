@@ -120,7 +120,7 @@ func (a *SourceApiService) RepositoriesWorkspaceRepoSlugFilehistoryCommitPathGet
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarReturnValue, localVarHttpResponse, err
 	}
@@ -262,7 +262,7 @@ func (a *SourceApiService) RepositoriesWorkspaceRepoSlugSrcCommitPathGet(ctx con
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarReturnValue, localVarHttpResponse, err
 	}
@@ -396,7 +396,7 @@ func (a *SourceApiService) RepositoriesWorkspaceRepoSlugSrcGet(ctx context.Conte
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarReturnValue, localVarHttpResponse, err
 	}
@@ -539,7 +539,7 @@ func (a *SourceApiService) RepositoriesWorkspaceRepoSlugSrcPost(ctx context.Cont
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}

@@ -260,7 +260,9 @@ func (c *APIClient) prepareRequest(
 						return nil, err
 					}
 				} else { // form value
-					w.WriteField(k, iv)
+					if err := w.WriteField(k, iv); err != nil {
+						return nil, err
+					}
 				}
 			}
 		}
@@ -279,9 +281,12 @@ func (c *APIClient) prepareRequest(
 			headerParams["Content-Type"] = w.FormDataContentType()
 		}
 
+		// Close the writer first so the closing boundary is counted
+		if err := w.Close(); err != nil {
+			return nil, err
+		}
 		// Set Content-Length
 		headerParams["Content-Length"] = fmt.Sprintf("%d", body.Len())
-		w.Close()
 	}
 
 	if strings.HasPrefix(headerParams["Content-Type"], "application/x-www-form-urlencoded") && len(formParams) > 0 {
@@ -427,7 +432,7 @@ func setBody(body interface{}, contentType string) (bodyBuf *bytes.Buffer, err e
 	} else if jsonCheck.MatchString(contentType) {
 		err = json.NewEncoder(bodyBuf).Encode(body)
 	} else if xmlCheck.MatchString(contentType) {
-		xml.NewEncoder(bodyBuf).Encode(body)
+		err = xml.NewEncoder(bodyBuf).Encode(body)
 	}
 
 	if err != nil {

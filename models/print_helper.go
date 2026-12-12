@@ -18,13 +18,13 @@ func PrintShortDescription(pr *swagger.Pullrequest, isIncludeCreatedOn bool) {
 	PrintOneLiner(pr)
 
 	if isIncludeCreatedOn {
-		color.New(color.FgGreen).Printf("\tCreated:%s\n", datetime.GetLocalDateTimeString(&pr.UpdatedOn))
+		_, _ = color.New(color.FgGreen).Printf("\tCreated:%s\n", datetime.GetLocalDateTimeString(&pr.UpdatedOn))
 	}
 
-	color.New(color.FgMagenta).Printf("\t%s",
+	_, _ = color.New(color.FgMagenta).Printf("\t%s",
 		pr.Source.Branch.Name)
 	fmt.Printf(" -> ")
-	color.New(color.FgYellow).Printf("%s\n",
+	_, _ = color.New(color.FgYellow).Printf("%s\n",
 		pr.Destination.Branch.Name)
 
 	approveStr := ""
@@ -34,7 +34,7 @@ func PrintShortDescription(pr *swagger.Pullrequest, isIncludeCreatedOn bool) {
 		}
 	}
 	if approveStr != "" {
-		color.New(color.FgBlue).Println(approveStr)
+		_, _ = color.New(color.FgBlue).Println(approveStr)
 	}
 	fmt.Println("---")
 }
@@ -42,8 +42,8 @@ func PrintShortDescription(pr *swagger.Pullrequest, isIncludeCreatedOn bool) {
 // PrintOneLiner prints a short description of the specified pull request
 func PrintOneLiner(pr *swagger.Pullrequest) {
 	fmt.Printf("%d", pr.Id)
-	color.New(color.FgGreen).Printf(" Updated:%s", datetime.GetLocalDateTimeString(&pr.UpdatedOn))
-	color.New(color.FgCyan).Printf(" %s", pr.Author.DisplayName)
+	_, _ = color.New(color.FgGreen).Printf(" Updated:%s", datetime.GetLocalDateTimeString(&pr.UpdatedOn))
+	_, _ = color.New(color.FgCyan).Printf(" %s", pr.Author.DisplayName)
 	fmt.Printf(" %s\n", pr.Title)
 }
 
@@ -55,10 +55,10 @@ func PrintDescription(pr *swagger.Pullrequest) {
 
 // PrintAccount prints the details of a Bitbucket account
 func PrintAccount(a *swagger.Account) {
-	color.New(color.FgCyan).Printf("%s", a.DisplayName)
+	_, _ = color.New(color.FgCyan).Printf("%s", a.DisplayName)
 	fmt.Printf(" (%s)", a.Username)
 	if a.Uuid != "" {
-		color.New(color.FgGreen).Printf(" %s", a.Uuid)
+		_, _ = color.New(color.FgGreen).Printf(" %s", a.Uuid)
 	}
 	fmt.Println()
 }
@@ -72,7 +72,7 @@ func PrintWorkspaceMembership(m *swagger.WorkspaceMembership) {
 
 // PrintUserGroup prints a single workspace user group
 func PrintUserGroup(g *UserGroup) {
-	color.New(color.FgCyan).Printf("%s", g.Name)
+	_, _ = color.New(color.FgCyan).Printf("%s", g.Name)
 	fmt.Printf(" (%s)\n", g.Slug)
 }
 

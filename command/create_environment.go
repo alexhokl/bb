@@ -32,8 +32,8 @@ func init() {
 	flags.StringVar(&createEnvironmentOpts.name, "name", "", "name of environment")
 	flags.StringVar(&createEnvironmentOpts.enviromentType, "environment-type", "", "type of environment (e.g. staging, production)")
 
-	createEnvironmentCmd.MarkFlagRequired("name")
-	createEnvironmentCmd.MarkFlagRequired("environment-type")
+	_ = createEnvironmentCmd.MarkFlagRequired("name")
+	_ = createEnvironmentCmd.MarkFlagRequired("environment-type")
 }
 
 func runCreateEnvironment(_ *cobra.Command, _ []string) error {

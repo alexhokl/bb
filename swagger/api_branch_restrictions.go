@@ -111,7 +111,7 @@ func (a *BranchRestrictionsApiService) RepositoriesWorkspaceRepoSlugBranchRestri
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarReturnValue, localVarHttpResponse, err
 	}
@@ -248,7 +248,7 @@ func (a *BranchRestrictionsApiService) RepositoriesWorkspaceRepoSlugBranchRestri
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -369,7 +369,7 @@ func (a *BranchRestrictionsApiService) RepositoriesWorkspaceRepoSlugBranchRestri
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarReturnValue, localVarHttpResponse, err
 	}
@@ -509,7 +509,7 @@ func (a *BranchRestrictionsApiService) RepositoriesWorkspaceRepoSlugBranchRestri
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarReturnValue, localVarHttpResponse, err
 	}
@@ -647,7 +647,7 @@ func (a *BranchRestrictionsApiService) RepositoriesWorkspaceRepoSlugBranchRestri
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarReturnValue, localVarHttpResponse, err
 	}

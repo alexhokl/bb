@@ -91,7 +91,7 @@ func (a *AddonApiService) AddonDelete(ctx context.Context) (*http.Response, erro
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -195,7 +195,7 @@ func (a *AddonApiService) AddonLinkersGet(ctx context.Context) (*http.Response, 
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -290,7 +290,7 @@ func (a *AddonApiService) AddonLinkersLinkerKeyGet(ctx context.Context, linkerKe
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -396,7 +396,7 @@ func (a *AddonApiService) AddonLinkersLinkerKeyValuesDelete(ctx context.Context,
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -502,7 +502,7 @@ func (a *AddonApiService) AddonLinkersLinkerKeyValuesGet(ctx context.Context, li
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -608,7 +608,7 @@ func (a *AddonApiService) AddonLinkersLinkerKeyValuesPost(ctx context.Context, l
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -725,7 +725,7 @@ func (a *AddonApiService) AddonLinkersLinkerKeyValuesPut(ctx context.Context, li
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -844,7 +844,7 @@ func (a *AddonApiService) AddonLinkersLinkerKeyValuesValueIdDelete(ctx context.C
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -952,7 +952,7 @@ func (a *AddonApiService) AddonLinkersLinkerKeyValuesValueIdGet(ctx context.Cont
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -1056,7 +1056,7 @@ func (a *AddonApiService) AddonPut(ctx context.Context) (*http.Response, error) 
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}

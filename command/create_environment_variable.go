@@ -39,8 +39,8 @@ func init() {
 	flags.StringVar(&createEnvironmentVariableOpts.valueFilePath, "file", "", "path to file containing value of environment variable")
 	flags.BoolVar(&createEnvironmentVariableOpts.isSecret, "secret", false, "value of environment variable")
 
-	createEnvironmentVariableCmd.MarkFlagRequired("env")
-	createEnvironmentVariableCmd.MarkFlagRequired("key")
+	_ = createEnvironmentVariableCmd.MarkFlagRequired("env")
+	_ = createEnvironmentVariableCmd.MarkFlagRequired("key")
 }
 
 func runCreateEnvironmentVariables(_ *cobra.Command, _ []string) error {

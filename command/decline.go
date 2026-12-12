@@ -33,7 +33,7 @@ func init() {
 	flags.Int32VarP(&declineOpts.id, "id", "i", 0, "Pull request ID")
 	flags.StringVarP(&declineOpts.message, "message", "m", "", "comment message")
 
-	declineCmd.MarkFlagRequired("id")
+	_ = declineCmd.MarkFlagRequired("id")
 }
 
 func runDecline(_ *cobra.Command, _ []string) error {

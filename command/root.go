@@ -77,7 +77,9 @@ func validateToken(cmd *cobra.Command, _ []string) error {
 		if err != nil {
 			return fmt.Errorf("invalid token. please login again: %v", err)
 		}
-		authhelper.SaveTokenToViper(newToken)
+		if err := authhelper.SaveTokenToViper(newToken); err != nil {
+			return fmt.Errorf("unable to save refreshed token: %w", err)
+		}
 		return nil
 	}
 

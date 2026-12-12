@@ -30,7 +30,7 @@ func init() {
 	flags := deleteEnvironmentCmd.Flags()
 	flags.StringVar(&deleteEnvironmentOpts.name, "env", "", "name of environment")
 
-	deleteEnvironmentCmd.MarkFlagRequired("env")
+	_ = deleteEnvironmentCmd.MarkFlagRequired("env")
 }
 
 func runDeleteEnvironment(_ *cobra.Command, _ []string) error {

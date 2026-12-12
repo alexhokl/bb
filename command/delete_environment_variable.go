@@ -32,8 +32,8 @@ func init() {
 	flags.StringVar(&deleteEnvironmentVariableOpts.name, "env", "", "name of environment")
 	flags.StringVar(&deleteEnvironmentVariableOpts.key, "key", "", "key of environment variable")
 
-	deleteEnvironmentVariableCmd.MarkFlagRequired("env")
-	deleteEnvironmentVariableCmd.MarkFlagRequired("key")
+	_ = deleteEnvironmentVariableCmd.MarkFlagRequired("env")
+	_ = deleteEnvironmentVariableCmd.MarkFlagRequired("key")
 }
 
 func runDeleteEnvironmentVariable(_ *cobra.Command, _ []string) error {

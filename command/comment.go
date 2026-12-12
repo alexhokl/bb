@@ -45,7 +45,7 @@ func init() {
 	flags.StringVarP(&commentOpts.message, "message", "m", "", "comment message")
 	flags.StringVarP(&commentOpts.markdownFilename, "file", "f", "", "markdown file")
 
-	commentCmd.MarkFlagRequired("id")
+	_ = commentCmd.MarkFlagRequired("id")
 }
 
 func runComment(_ *cobra.Command, _ []string) error {

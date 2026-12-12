@@ -34,7 +34,7 @@ func init() {
 	flags.Int32VarP(&approveOpts.id, "id", "i", 0, "Pull request ID")
 	flags.BoolVarP(&approveOpts.isKeepBranch, "keep-branch", "k", false, "Keep local branch after approval")
 
-	approveCmd.MarkFlagRequired("id")
+	_ = approveCmd.MarkFlagRequired("id")
 }
 
 func runApprove(_ *cobra.Command, _ []string) error {

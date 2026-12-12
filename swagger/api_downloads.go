@@ -97,7 +97,7 @@ func (a *DownloadsApiService) RepositoriesWorkspaceRepoSlugDownloadsFilenameDele
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -207,7 +207,7 @@ func (a *DownloadsApiService) RepositoriesWorkspaceRepoSlugDownloadsFilenameGet(
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -315,7 +315,7 @@ func (a *DownloadsApiService) RepositoriesWorkspaceRepoSlugDownloadsGet(ctx cont
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}
@@ -412,7 +412,7 @@ func (a *DownloadsApiService) RepositoriesWorkspaceRepoSlugDownloadsPost(ctx con
 	}
 
 	localVarBody, err := ioutil.ReadAll(localVarHttpResponse.Body)
-	localVarHttpResponse.Body.Close()
+	_ = localVarHttpResponse.Body.Close()
 	if err != nil {
 		return localVarHttpResponse, err
 	}

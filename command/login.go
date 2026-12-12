@@ -36,8 +36,12 @@ func runLogin(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	authhelper.SaveTokenToViper(token)
-	viper.WriteConfig()
+	if err := authhelper.SaveTokenToViper(token); err != nil {
+		return err
+	}
+	if err := viper.WriteConfig(); err != nil {
+		return fmt.Errorf("unable to save token: %w", err)
+	}
 	fmt.Println("Login has been completed successfully")
 
 	return nil

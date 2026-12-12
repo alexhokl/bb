@@ -50,7 +50,7 @@ func init() {
 	flags.BoolVar(&mergeOpts.isCloseSourceBranch, "close-source-branch", true, "Close source branch after merging")
 	flags.StringVar(&mergeOpts.mergeStrategy, "strategy", "merge_commit", "Merge strategy (merge_commit, no_commit, squash)")
 
-	mergeCmd.MarkFlagRequired("id")
+	_ = mergeCmd.MarkFlagRequired("id")
 }
 
 func runMerge(_ *cobra.Command, _ []string) error {

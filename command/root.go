@@ -117,8 +117,9 @@ func getRepositoryInfoFromCurrentPath() (*models.Repository, error) {
 	}
 
 	repo := &models.Repository{
-		Org:  matches["org"],
-		Name: matches["name"],
+		Org: matches["org"],
+		// clone URLs usually end with .git, which is not part of the slug
+		Name: strings.TrimSuffix(strings.TrimSpace(matches["name"]), ".git"),
 	}
 
 	return repo, nil

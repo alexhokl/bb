@@ -51,7 +51,7 @@ func runApprove(_ *cobra.Command, _ []string) error {
 
 	pr, _, err := client.PullrequestsApi.RepositoriesWorkspaceRepoSlugPullrequestsPullRequestIdGet(
 		auth,
-		idOpts.id,
+		approveOpts.id,
 		repo.Name,
 		repo.Org,
 	)
@@ -69,7 +69,7 @@ func runApprove(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	fmt.Printf("Approved pull request [%d].\n", idOpts.id)
+	fmt.Printf("Approved pull request [%d].\n", approveOpts.id)
 
 	if approveOpts.isKeepBranch {
 		return nil
@@ -90,7 +90,7 @@ func runApprove(_ *cobra.Command, _ []string) error {
 
 	isBranchExists, errBranchCheck := git.IsBranchExists(pr.Source.Branch.Name)
 	if errBranchCheck != nil {
-		return errCurrentBranch
+		return errBranchCheck
 	}
 
 	if isBranchExists {

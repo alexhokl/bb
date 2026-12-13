@@ -17,15 +17,15 @@ tasks:
 
   test:
     desc: Run unit tests
-    cmd: go test ./...
+    cmd: go test $(go list ./... | grep -vE '/swagger$')
 
   coverage:
     desc: Run unit tests with coverage
-    cmd: go test --cover ./...
+    cmd: go test --cover $(go list ./... | grep -vE '/swagger$')
 
   coverage-html:
     desc: Run unit tests with coverage in HTML
-    cmd: go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out -o coverage.html
+    cmd: go test -coverprofile=coverage.out $(go list ./... | grep -vE '/swagger$') && go tool cover -html=coverage.out -o coverage.html
 
   open-coverage-html:
     desc: Run unit tests with coverage in HTML and open the HTML

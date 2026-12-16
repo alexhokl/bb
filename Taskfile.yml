@@ -55,7 +55,8 @@ tasks:
 
   lint:
     desc: Lint
-    cmd: golangci-lint run
+    # No limits: by default, only 3 issues with the same text are shown.
+    cmd: golangci-lint run --max-same-issues 0 --max-issues-per-linter 0
 
   sec:
     desc: Security check

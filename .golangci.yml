@@ -1,0 +1,7 @@
+version: "2"
+
+linters:
+  exclusions:
+    paths:
+      # The client generated from the Bitbucket OpenAPI spec; never edited.
+      - ^swagger/

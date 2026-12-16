@@ -24,7 +24,7 @@ type describeOptions struct {
 var describeOpts describeOptions
 
 func (opts describeOptions) Validate() error {
-	return opts.idOptions.validate()
+	return opts.validate()
 }
 
 var describeCmd = &cobra.Command{

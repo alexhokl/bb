@@ -95,7 +95,7 @@ func (c *Client) Add(name, armoredKey string) (*GpgAccountKey, error) {
 	if err != nil {
 		return nil, fmt.Errorf("request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response: %w", err)
@@ -124,7 +124,7 @@ func (c *Client) Delete(fingerprint string) error {
 	if err != nil {
 		return fmt.Errorf("request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode != http.StatusNoContent {
 		data, _ := io.ReadAll(resp.Body)
 		return fmt.Errorf("unexpected status %s: %s", resp.Status, string(data))
@@ -146,7 +146,7 @@ func (c *Client) getPage(url string, page *paginatedGpgKeys) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return "", fmt.Errorf("failed to read response: %w", err)

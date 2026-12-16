@@ -247,7 +247,7 @@ func (c *Client) StepLog(workspace, repo, pipelineUUID, stepUUID string) (io.Rea
 	if resp.StatusCode == http.StatusOK {
 		return resp.Body, nil
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, fmt.Errorf("%w (status %s)", ErrNotFound, resp.Status)
 	}
@@ -355,7 +355,7 @@ func (c *Client) do(method, requestURL string, body []byte, out any) error {
 	if err != nil {
 		return fmt.Errorf("request failed: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return fmt.Errorf("failed to read response: %w", err)

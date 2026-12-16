@@ -33,7 +33,7 @@ go test ./...                               # Run all tests
 go test ./command                           # Run tests in a specific package
 go test -run TestFunctionName ./command     # Run a single test by name
 go test -v ./...                            # Run tests with verbose output
-golangci-lint run                           # Linting (if installed)
+task lint                                   # Linting (requires golangci-lint)
 go mod tidy                                 # Tidy dependencies
 ```
 
@@ -156,7 +156,7 @@ reach the call. `accessToken(auth)` gives the token for raw requests.
 ## Important Notes
 
 ### Do NOT Edit
-- **`/swagger` directory**: Auto-generated from BitBucket API OpenAPI spec. Never manually edit.
+- **`/swagger` directory**: Auto-generated from BitBucket API OpenAPI spec. Never manually edit. `.golangci.yml` leaves it out of `task lint`.
 
 ### Configuration
 - Config file: `$HOME/.bb.yml`

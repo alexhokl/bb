@@ -98,7 +98,7 @@ func runCreateProject(_ *cobra.Command, _ []string) error {
 	if err != nil {
 		return fmt.Errorf("failed to call projects API: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {

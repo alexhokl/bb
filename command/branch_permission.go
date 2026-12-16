@@ -173,10 +173,10 @@ func branchPermissionTableRow(p *branchPermission) []string {
 // an aligned table.
 func printBranchPermissionsTable(permissions []branchPermission) {
 	w := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(w, "ID\tKIND\tMATCH\tPATTERN/TYPE\tVALUE\tUSERS\tGROUPS")
+	_, _ = fmt.Fprintln(w, "ID\tKIND\tMATCH\tPATTERN/TYPE\tVALUE\tUSERS\tGROUPS")
 	for i := range permissions {
 		row := branchPermissionTableRow(&permissions[i])
-		fmt.Fprintln(w, strings.Join(row, "\t"))
+		_, _ = fmt.Fprintln(w, strings.Join(row, "\t"))
 	}
 	_ = w.Flush()
 }
@@ -206,7 +206,7 @@ func callBranchPermissionsAPI(method, url string, body []byte) (*http.Response, 
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to call branch restrictions API: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	respBody, err := io.ReadAll(resp.Body)
 	if err != nil {

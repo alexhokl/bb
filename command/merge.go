@@ -30,7 +30,7 @@ type mergeOptions struct {
 var mergeOpts mergeOptions
 
 func (opts mergeOptions) Validate() error {
-	return opts.idOptions.validate()
+	return opts.validate()
 }
 
 var mergeCmd = &cobra.Command{

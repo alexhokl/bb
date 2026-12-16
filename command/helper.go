@@ -2,6 +2,7 @@ package command
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
 	"os"
@@ -9,7 +10,6 @@ import (
 
 	"github.com/alexhokl/bb/models"
 	"github.com/alexhokl/bb/swagger"
-	"golang.org/x/net/context"
 )
 
 type idOptions struct {

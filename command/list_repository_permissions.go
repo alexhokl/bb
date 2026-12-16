@@ -114,7 +114,7 @@ func fetchGroupPermissionPage(token, url string) (*swagger.PaginatedRepositoryGr
 	if err != nil {
 		return nil, fmt.Errorf("failed to call permissions API: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
@@ -143,7 +143,7 @@ func fetchUserPermissionPage(token, url string) (*swagger.PaginatedRepositoryUse
 	if err != nil {
 		return nil, fmt.Errorf("failed to call permissions API: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

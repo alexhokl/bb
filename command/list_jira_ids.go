@@ -87,7 +87,7 @@ func runListJiraIDs(_ *cobra.Command, _ []string) error {
 		if index == 0 {
 			builder.WriteString(p)
 		} else {
-			builder.WriteString(fmt.Sprintf("|%s", p))
+			_, _ = fmt.Fprintf(&builder, "|%s", p)
 		}
 	}
 	builder.WriteString(`)-\d+))`)

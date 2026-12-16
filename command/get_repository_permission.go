@@ -72,7 +72,7 @@ func fetchRepositoryPermissionPage(token, apiURL string) (*swagger.PaginatedRepo
 	if err != nil {
 		return nil, fmt.Errorf("failed to call repository permissions API: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

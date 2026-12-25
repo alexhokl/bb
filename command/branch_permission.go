@@ -8,8 +8,6 @@ import (
 	"os"
 	"strings"
 	"text/tabwriter"
-
-	"github.com/alexhokl/helper/authhelper"
 )
 
 // reference: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-branch-restrictions/
@@ -182,7 +180,7 @@ func printBranchPermissionsTable(permissions []branchPermission) {
 }
 
 func callBranchPermissionsAPI(method, url string, body []byte) (*http.Response, []byte, error) {
-	savedToken, err := authhelper.LoadTokenFromViper()
+	authorization, err := loadAuthorizationHeader()
 	if err != nil {
 		return nil, nil, err
 	}
@@ -196,7 +194,7 @@ func callBranchPermissionsAPI(method, url string, body []byte) (*http.Response, 
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", savedToken.AccessToken))
+	req.Header.Set("Authorization", authorization)
 	req.Header.Set("Accept", "application/json")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")

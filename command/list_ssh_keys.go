@@ -42,7 +42,7 @@ func runListSSHKeys(_ *cobra.Command, _ []string) error {
 		models.PrintSshAccountKey(&page.Values[i])
 	}
 	for nextURL := page.Next; nextURL != ""; {
-		next, err := fetchSSHKeyPage(accessToken(auth), nextURL)
+		next, err := fetchSSHKeyPage(authorizationHeader(auth), nextURL)
 		if err != nil {
 			return err
 		}
@@ -54,12 +54,12 @@ func runListSSHKeys(_ *cobra.Command, _ []string) error {
 	return nil
 }
 
-func fetchSSHKeyPage(token, url string) (*swagger.PaginatedSshUserKeys, error) {
+func fetchSSHKeyPage(authorization, url string) (*swagger.PaginatedSshUserKeys, error) {
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", token))
+	req.Header.Set("Authorization", authorization)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := http.DefaultClient.Do(req)

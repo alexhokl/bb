@@ -15,5 +15,5 @@ func newGpgClient() (*gpgapi.Client, error) {
 	if err != nil {
 		return nil, err
 	}
-	return gpgapi.New(apiV2URL(), accessToken(auth), userUUID), nil
+	return gpgapi.New(apiV2URL(), authorizationHeader(auth), userUUID), nil
 }

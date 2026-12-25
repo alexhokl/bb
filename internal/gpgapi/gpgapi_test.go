@@ -42,7 +42,7 @@ func TestListFollowsPagination(t *testing.T) {
 		_, _ = fmt.Fprintf(w, `{"values":[{"fingerprint":"AAAA","key_id":"1111","name":"first"}],"next":"%s/users/{u1}/gpg-keys?page=2"}`, server.URL)
 	})
 
-	keys, err := New(server.URL, "token", "{u1}").List()
+	keys, err := New(server.URL, "Bearer token", "{u1}").List()
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
 	}
@@ -75,7 +75,7 @@ func TestListErrors(t *testing.T) {
 				w.WriteHeader(tt.status)
 				_, _ = fmt.Fprint(w, tt.body)
 			})
-			_, err := New(server.URL, "token", "{u1}").List()
+			_, err := New(server.URL, "Bearer token", "{u1}").List()
 			if err == nil || !strings.Contains(err.Error(), tt.wantMsg) {
 				t.Errorf("List() error = %v, want it to contain %q", err, tt.wantMsg)
 			}
@@ -103,7 +103,7 @@ func TestAdd(t *testing.T) {
 		_, _ = fmt.Fprint(w, `{"type":"gpg_account_key","fingerprint":"AAAA","name":"laptop","created_on":"2026-12-01T09:30:00Z"}`)
 	})
 
-	key, err := New(server.URL, "token", "{u1}").Add("laptop", "ARMORED")
+	key, err := New(server.URL, "Bearer token", "{u1}").Add("laptop", "ARMORED")
 	if err != nil {
 		t.Fatalf("Add() error = %v", err)
 	}
@@ -129,7 +129,7 @@ func TestAddErrors(t *testing.T) {
 				w.WriteHeader(tt.status)
 				_, _ = fmt.Fprint(w, tt.body)
 			})
-			_, err := New(server.URL, "token", "{u1}").Add("laptop", "ARMORED")
+			_, err := New(server.URL, "Bearer token", "{u1}").Add("laptop", "ARMORED")
 			if err == nil || !strings.Contains(err.Error(), tt.wantMsg) {
 				t.Errorf("Add() error = %v, want it to contain %q", err, tt.wantMsg)
 			}
@@ -145,7 +145,7 @@ func TestDelete(t *testing.T) {
 		w.WriteHeader(http.StatusNoContent)
 	})
 
-	if err := New(server.URL, "token", "{u1}").Delete("AAAA"); err != nil {
+	if err := New(server.URL, "Bearer token", "{u1}").Delete("AAAA"); err != nil {
 		t.Errorf("Delete() error = %v", err)
 	}
 }
@@ -156,7 +156,7 @@ func TestDeleteUnexpectedStatus(t *testing.T) {
 		_, _ = fmt.Fprint(w, `{"error":{"message":"no such key"}}`)
 	})
 
-	err := New(server.URL, "token", "{u1}").Delete("AAAA")
+	err := New(server.URL, "Bearer token", "{u1}").Delete("AAAA")
 	if err == nil || !strings.Contains(err.Error(), "unexpected status 404") || !strings.Contains(err.Error(), "no such key") {
 		t.Errorf("Delete() error = %v, want the status and the message", err)
 	}
@@ -166,7 +166,7 @@ func TestRequestFailures(t *testing.T) {
 	// a closed server refuses connections
 	server := httptest.NewServer(http.NotFoundHandler())
 	server.Close()
-	client := New(server.URL, "token", "{u1}")
+	client := New(server.URL, "Bearer token", "{u1}")
 
 	if _, err := client.List(); err == nil || !strings.Contains(err.Error(), "request failed") {
 		t.Errorf("List() error = %v", err)
@@ -178,7 +178,7 @@ func TestRequestFailures(t *testing.T) {
 		t.Errorf("Delete() error = %v", err)
 	}
 
-	invalid := New("http://[::1", "token", "{u1}")
+	invalid := New("http://[::1", "Bearer token", "{u1}")
 	if _, err := invalid.List(); err == nil {
 		t.Error("List() with an invalid base URL: error = nil, want error")
 	}

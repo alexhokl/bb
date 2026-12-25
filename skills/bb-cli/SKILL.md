@@ -40,6 +40,7 @@ If the user requests a mutating operation while in read-only mode, respond:
    port: 8080 # or any available local port for the OAuth flow
    ```
 3. The user must be logged in. The command `bb login` will open a browser to authenticate and store access tokens.
+   Alternatively, set `BB_API_EMAIL` and `BB_API_TOKEN` (an Atlassian API token with Bitbucket scopes) for the command; they take precedence over OAuth, without login or configuration file. `bb create ssh-key` only works this way, as Bitbucket refuses OAuth tokens for it.
 4. Many `bb` commands that operate on repositories (like creating/listing PRs) infer the repository context from the local git repository. Ensure the working directory is inside a cloned git repository linked to BitBucket when running those.
 
 ## How to use this skill

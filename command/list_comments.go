@@ -8,7 +8,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/alexhokl/helper/datetime"
 	"github.com/spf13/cobra"
 
@@ -109,7 +108,7 @@ func runListComments(_ *cobra.Command, _ []string) error {
 }
 
 func getPullRequestComments(workspace, slug string, id int32) ([]swagger.PullrequestComment, error) {
-	savedToken, err := authhelper.LoadTokenFromViper()
+	authorization, err := loadAuthorizationHeader()
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +126,7 @@ func getPullRequestComments(workspace, slug string, id int32) ([]swagger.Pullreq
 		if err != nil {
 			return nil, fmt.Errorf("failed to create request: %w", err)
 		}
-		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", savedToken.AccessToken))
+		req.Header.Set("Authorization", authorization)
 		req.Header.Set("Accept", "application/json")
 
 		resp, err := http.DefaultClient.Do(req)

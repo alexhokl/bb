@@ -34,6 +34,9 @@ var rootCmd = &cobra.Command{
 
 func Execute() {
 	if err := rootCmd.Execute(); err != nil {
+		if detail := apiErrorDetail(err); detail != "" {
+			fmt.Fprintln(os.Stderr, detail)
+		}
 		os.Exit(1)
 	}
 }
@@ -58,6 +61,15 @@ func initConfig() {
 func validateToken(cmd *cobra.Command, _ []string) error {
 	// skips checking if it is login
 	if cmd.Name() == "login" {
+		return nil
+	}
+
+	// an API token needs neither the OAuth client nor a refresh
+	apiToken, err := loadAPIToken()
+	if err != nil {
+		return err
+	}
+	if apiToken != nil {
 		return nil
 	}
 

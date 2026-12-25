@@ -184,14 +184,3 @@ func TestReadStdinIfPipedClosed(t *testing.T) {
 		t.Error("readStdinIfPiped() on a closed stdin: error = nil, want error")
 	}
 }
-
-func TestAccessToken(t *testing.T) {
-	useFakeAPI(t)
-	auth, _ := prNewClient(t)
-	if got := accessToken(auth); got != "test-token" {
-		t.Errorf("accessToken() = %q, want test-token", got)
-	}
-	if got := accessToken(context.Background()); got != "" {
-		t.Errorf("accessToken(no token) = %q, want empty", got)
-	}
-}

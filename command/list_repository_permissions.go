@@ -65,7 +65,7 @@ func runListRepositoryPermissions(_ *cobra.Command, _ []string) error {
 		}
 	}
 	for nextURL := groupPage.Next; nextURL != ""; {
-		page, err := fetchGroupPermissionPage(accessToken(auth), nextURL)
+		page, err := fetchGroupPermissionPage(authorizationHeader(auth), nextURL)
 		if err != nil {
 			return err
 		}
@@ -87,7 +87,7 @@ func runListRepositoryPermissions(_ *cobra.Command, _ []string) error {
 		}
 	}
 	for nextURL := userPage.Next; nextURL != ""; {
-		page, err := fetchUserPermissionPage(accessToken(auth), nextURL)
+		page, err := fetchUserPermissionPage(authorizationHeader(auth), nextURL)
 		if err != nil {
 			return err
 		}
@@ -102,12 +102,12 @@ func runListRepositoryPermissions(_ *cobra.Command, _ []string) error {
 	return nil
 }
 
-func fetchGroupPermissionPage(token, url string) (*swagger.PaginatedRepositoryGroupPermissions, error) {
+func fetchGroupPermissionPage(authorization, url string) (*swagger.PaginatedRepositoryGroupPermissions, error) {
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", token))
+	req.Header.Set("Authorization", authorization)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := http.DefaultClient.Do(req)
@@ -131,12 +131,12 @@ func fetchGroupPermissionPage(token, url string) (*swagger.PaginatedRepositoryGr
 	return &page, nil
 }
 
-func fetchUserPermissionPage(token, url string) (*swagger.PaginatedRepositoryUserPermissions, error) {
+func fetchUserPermissionPage(authorization, url string) (*swagger.PaginatedRepositoryUserPermissions, error) {
 	req, err := http.NewRequest(http.MethodGet, url, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", token))
+	req.Header.Set("Authorization", authorization)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := http.DefaultClient.Do(req)

@@ -46,7 +46,7 @@ func TestListFollowsPagination(t *testing.T) {
 	}))
 	defer server.Close()
 
-	keys, err := New(server.URL, "token").List(Scope{Workspace: "ws", ProjectKey: "PROJ"})
+	keys, err := New(server.URL, "Bearer token").List(Scope{Workspace: "ws", ProjectKey: "PROJ"})
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
 	}
@@ -78,7 +78,7 @@ func TestAddSendsKeyAndLabel(t *testing.T) {
 	}))
 	defer server.Close()
 
-	key, err := New(server.URL, "token").Add(Scope{Workspace: "ws", RepoSlug: "repo"}, "looker", "ssh-ed25519 AAAA")
+	key, err := New(server.URL, "Bearer token").Add(Scope{Workspace: "ws", RepoSlug: "repo"}, "looker", "ssh-ed25519 AAAA")
 	if err != nil {
 		t.Fatalf("Add() error = %v", err)
 	}
@@ -96,7 +96,7 @@ func TestDelete(t *testing.T) {
 	}))
 	defer server.Close()
 
-	if err := New(server.URL, "token").Delete(Scope{Workspace: "ws", RepoSlug: "repo"}, 9); err != nil {
+	if err := New(server.URL, "Bearer token").Delete(Scope{Workspace: "ws", RepoSlug: "repo"}, 9); err != nil {
 		t.Fatalf("Delete() error = %v", err)
 	}
 }
@@ -107,7 +107,7 @@ func TestErrorStatus(t *testing.T) {
 	}))
 	defer server.Close()
 
-	if _, err := New(server.URL, "token").List(Scope{Workspace: "ws", RepoSlug: "repo"}); err == nil {
+	if _, err := New(server.URL, "Bearer token").List(Scope{Workspace: "ws", RepoSlug: "repo"}); err == nil {
 		t.Fatal("List() error = nil, want error")
 	}
 }

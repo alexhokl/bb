@@ -44,6 +44,24 @@ See section `Create a consumer` in [Use OAuth on Bitbucket
 Cloud](https://support.atlassian.com/bitbucket-cloud/docs/use-oauth-on-bitbucket-cloud/)
 for the steps to create `client_id` and `client_secret`.
 
+#### API token
+
+An [Atlassian API token with
+scopes](https://id.atlassian.com/manage-profile/security/api-tokens) can be used
+instead of OAuth. When both variables below are set, `bb` uses them and ignores
+the saved OAuth token; neither `bb login` nor the configuration file is needed.
+
+```sh
+export BB_API_EMAIL=email-of-atlassian-account
+export BB_API_TOKEN=your-api-token
+```
+
+`bb create ssh-key` needs an API token, as Bitbucket refuses OAuth tokens for
+adding SSH keys. Scopes to manage SSH and GPG keys are `read:user:bitbucket`,
+`read:ssh-key:bitbucket`, `write:ssh-key:bitbucket`, `delete:ssh-key:bitbucket`,
+`read:gpg-key:bitbucket`, `write:gpg-key:bitbucket` and
+`delete:gpg-key:bitbucket`.
+
 ### Build
 
 To create a local build, simply execute `go install`.

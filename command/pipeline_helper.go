@@ -5,7 +5,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/fatih/color"
 
 	"github.com/alexhokl/bb/internal/pipelineapi"
@@ -26,13 +25,13 @@ func validatePipelineFormat(format string) error {
 }
 
 // newPipelineClient returns a Pipelines API client authenticated with the
-// saved token.
+// API token or the saved OAuth token.
 func newPipelineClient() (*pipelineapi.Client, error) {
-	savedToken, err := authhelper.LoadTokenFromViper()
+	authorization, err := loadAuthorizationHeader()
 	if err != nil {
 		return nil, err
 	}
-	return pipelineapi.New(apiV2URL(), savedToken.AccessToken), nil
+	return pipelineapi.New(apiV2URL(), authorization), nil
 }
 
 // colorStatus returns the status coloured by its meaning.

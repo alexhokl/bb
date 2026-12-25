@@ -37,22 +37,22 @@ type paginatedGpgKeys struct {
 
 // Client calls the Bitbucket GPG-keys API on behalf of a single user.
 type Client struct {
-	httpClient *http.Client
-	baseURL    string
-	token      string
-	userUUID   string
+	httpClient    *http.Client
+	baseURL       string
+	authorization string
+	userUUID      string
 }
 
 // New returns a Client of the API at baseURL (normally DefaultBaseURL) that
-// authenticates with the given OAuth access token and operates on the GPG
+// authenticates with the given Authorization header and operates on the GPG
 // keys of the user identified by userUUID (the Bitbucket account UUID, with
 // or without curly braces).
-func New(baseURL, token, userUUID string) *Client {
+func New(baseURL, authorization, userUUID string) *Client {
 	return &Client{
-		httpClient: &http.Client{Timeout: 30 * time.Second},
-		baseURL:    baseURL,
-		token:      token,
-		userUUID:   userUUID,
+		httpClient:    &http.Client{Timeout: 30 * time.Second},
+		baseURL:       baseURL,
+		authorization: authorization,
+		userUUID:      userUUID,
 	}
 }
 
@@ -87,7 +87,7 @@ func (c *Client) Add(name, armoredKey string) (*GpgAccountKey, error) {
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Authorization", c.authorization)
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("Content-Type", "application/json")
 
@@ -117,7 +117,7 @@ func (c *Client) Delete(fingerprint string) error {
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Authorization", c.authorization)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := c.httpClient.Do(req)
@@ -139,7 +139,7 @@ func (c *Client) getPage(url string, page *paginatedGpgKeys) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Authorization", c.authorization)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := c.httpClient.Do(req)

@@ -55,7 +55,7 @@ func TestList(t *testing.T) {
 	}))
 	defer server.Close()
 
-	client := New(server.URL, "token")
+	client := New(server.URL, "Bearer token")
 	pipelines, err := client.List("ws", "repo", ListOptions{Branch: "master", Status: "FAILED", Limit: 5})
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
@@ -101,7 +101,7 @@ func TestList_TruncatesToLimit(t *testing.T) {
 	}))
 	defer server.Close()
 
-	pipelines, err := New(server.URL, "t").List("ws", "repo", ListOptions{Limit: 1})
+	pipelines, err := New(server.URL, "Bearer t").List("ws", "repo", ListOptions{Limit: 1})
 	if err != nil {
 		t.Fatalf("List() error = %v", err)
 	}
@@ -118,7 +118,7 @@ func TestGet(t *testing.T) {
 	}))
 	defer server.Close()
 
-	p, err := New(server.URL, "t").Get("ws", "repo", "42")
+	p, err := New(server.URL, "Bearer t").Get("ws", "repo", "42")
 	if err != nil {
 		t.Fatalf("Get() error = %v", err)
 	}
@@ -136,7 +136,7 @@ func TestGet_Error(t *testing.T) {
 	}))
 	defer server.Close()
 
-	if _, err := New(server.URL, "t").Get("ws", "repo", "1"); err == nil {
+	if _, err := New(server.URL, "Bearer t").Get("ws", "repo", "1"); err == nil {
 		t.Error("Get() error = nil, want error")
 	}
 }
@@ -152,7 +152,7 @@ func TestSteps_FollowsPagination(t *testing.T) {
 	}))
 	defer server.Close()
 
-	steps, err := New(server.URL, "t").Steps("ws", "repo", "p1")
+	steps, err := New(server.URL, "Bearer t").Steps("ws", "repo", "p1")
 	if err != nil {
 		t.Fatalf("Steps() error = %v", err)
 	}
@@ -206,7 +206,7 @@ func TestStepLog(t *testing.T) {
 	}))
 	defer api.Close()
 
-	body, err := New(api.URL, "t").StepLog("ws", "repo", "{p1}", "{s1}")
+	body, err := New(api.URL, "Bearer t").StepLog("ws", "repo", "{p1}", "{s1}")
 	if err != nil {
 		t.Fatalf("StepLog() error = %v", err)
 	}
@@ -232,7 +232,7 @@ func TestStepLog_NotFound(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := New(server.URL, "t").StepLog("ws", "repo", "p1", "s1")
+	_, err := New(server.URL, "Bearer t").StepLog("ws", "repo", "p1", "s1")
 	if !errors.Is(err, ErrNotFound) {
 		t.Errorf("StepLog() error = %v, want ErrNotFound", err)
 	}
@@ -251,7 +251,7 @@ func TestRun(t *testing.T) {
 	}))
 	defer server.Close()
 
-	p, err := New(server.URL, "t").Run("ws", "repo", RunOptions{Branch: "demo"})
+	p, err := New(server.URL, "Bearer t").Run("ws", "repo", RunOptions{Branch: "demo"})
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
@@ -279,7 +279,7 @@ func TestRun_Custom(t *testing.T) {
 	}))
 	defer server.Close()
 
-	if _, err := New(server.URL, "t").Run("ws", "repo", RunOptions{Branch: "master", Custom: "deploy"}); err != nil {
+	if _, err := New(server.URL, "Bearer t").Run("ws", "repo", RunOptions{Branch: "master", Custom: "deploy"}); err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
 	if !strings.Contains(gotBody, `"selector":{"type":"custom","pattern":"deploy"}`) {
@@ -294,7 +294,7 @@ func TestRun_Error(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := New(server.URL, "t").Run("ws", "repo", RunOptions{Branch: "nope"})
+	_, err := New(server.URL, "Bearer t").Run("ws", "repo", RunOptions{Branch: "nope"})
 	if err == nil || !strings.Contains(err.Error(), "branch not found") {
 		t.Errorf("Run() error = %v, want the API message", err)
 	}
@@ -308,7 +308,7 @@ func TestGetConfig(t *testing.T) {
 	}))
 	defer server.Close()
 
-	cfg, err := New(server.URL, "t").GetConfig("ws", "repo")
+	cfg, err := New(server.URL, "Bearer t").GetConfig("ws", "repo")
 	if err != nil {
 		t.Fatalf("GetConfig() error = %v", err)
 	}
@@ -330,7 +330,7 @@ func TestUpdateConfig_SendsEnabledFalse(t *testing.T) {
 	}))
 	defer server.Close()
 
-	cfg, err := New(server.URL, "t").UpdateConfig("ws", "repo", false)
+	cfg, err := New(server.URL, "Bearer t").UpdateConfig("ws", "repo", false)
 	if err != nil {
 		t.Fatalf("UpdateConfig() error = %v", err)
 	}
@@ -353,7 +353,7 @@ func TestGetSSHKeyPair(t *testing.T) {
 	}))
 	defer server.Close()
 
-	kp, err := New(server.URL, "t").GetSSHKeyPair("ws", "repo")
+	kp, err := New(server.URL, "Bearer t").GetSSHKeyPair("ws", "repo")
 	if err != nil {
 		t.Fatalf("GetSSHKeyPair() error = %v", err)
 	}
@@ -371,7 +371,7 @@ func TestGetSSHKeyPair_NotFound(t *testing.T) {
 	}))
 	defer server.Close()
 
-	_, err := New(server.URL, "t").GetSSHKeyPair("ws", "repo")
+	_, err := New(server.URL, "Bearer t").GetSSHKeyPair("ws", "repo")
 	if !errors.Is(err, ErrNotFound) {
 		t.Errorf("GetSSHKeyPair() error = %v, want ErrNotFound", err)
 	}

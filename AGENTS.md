@@ -129,12 +129,16 @@ if err != nil {
 }
 ```
 
-`newAPIClient` (`command/client.go`) loads the saved token and builds the
+`newAPIClient` (`command/client.go`) loads the credentials (the API token in
+`BB_API_EMAIL` and `BB_API_TOKEN`, otherwise the saved OAuth token) and builds the
 swagger client against `apiBaseURL`. Every other API call (raw `net/http`
 requests, `pipelineapi`, `deploykeyapi`, `gpgapi`) builds its URL from
 `apiBaseURL` too (`apiV2URL()` for `/2.0`, `apiBaseURL + "/1.0/..."` for the
 1.0 group API); never hard-code `https://api.bitbucket.org`, or tests cannot
-reach the call. `accessToken(auth)` gives the token for raw requests.
+reach the call. Raw requests take the
+value of their `Authorization` header from `authorizationHeader(auth)` or
+`loadAuthorizationHeader()`; never build a `Bearer` header by hand, or the
+command ignores the API token.
 
 ### Tests
 - Commands are tested end to end against a fake Bitbucket API:
@@ -160,7 +164,7 @@ reach the call. `accessToken(auth)` gives the token for raw requests.
 
 ### Configuration
 - Config file: `$HOME/.bb.yml`
-- Required keys: `client_id`, `client_secret`, `port`
+- Required keys: `client_id`, `client_secret`, `port` (none with an API token)
 
 ### Key Dependencies
 - `github.com/spf13/cobra` - CLI framework

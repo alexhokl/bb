@@ -7,7 +7,6 @@ import (
 	"net/http"
 
 	"github.com/alexhokl/bb/models"
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/cobra"
 )
 
@@ -47,7 +46,7 @@ func runListUserGroups(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	authorization, err := loadAuthorizationHeader()
 	if err != nil {
 		return err
 	}
@@ -57,7 +56,7 @@ func runListUserGroups(_ *cobra.Command, _ []string) error {
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", savedToken.AccessToken))
+	req.Header.Set("Authorization", authorization)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := http.DefaultClient.Do(req)

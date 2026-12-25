@@ -207,9 +207,12 @@ func noGitRepo(t *testing.T) {
 	t.Chdir(t.TempDir())
 }
 
-// resetViper clears viper before and after the test.
+// resetViper clears viper before and after the test, and hides any API token
+// of the environment running the tests.
 func resetViper(t *testing.T) {
 	t.Helper()
+	t.Setenv(apiEmailEnvironmentVariable, "")
+	t.Setenv(apiTokenEnvironmentVariable, "")
 	viper.Reset()
 	t.Cleanup(viper.Reset)
 }

@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/alexhokl/helper/authhelper"
 	"github.com/spf13/pflag"
 
 	"github.com/alexhokl/bb/internal/deploykeyapi"
@@ -51,13 +50,13 @@ func (opts *deployKeyScopeOptions) resolve() (deploykeyapi.Scope, error) {
 }
 
 // newDeployKeyClient returns an access-key API client authenticated with the
-// saved token.
+// API token or the saved OAuth token.
 func newDeployKeyClient() (*deploykeyapi.Client, error) {
-	savedToken, err := authhelper.LoadTokenFromViper()
+	authorization, err := loadAuthorizationHeader()
 	if err != nil {
 		return nil, err
 	}
-	return deploykeyapi.New(apiV2URL(), savedToken.AccessToken), nil
+	return deploykeyapi.New(apiV2URL(), authorization), nil
 }
 
 // formatDeployKey returns one tab-separated line describing an access key:

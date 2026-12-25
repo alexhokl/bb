@@ -101,18 +101,18 @@ type paginatedDeployKeys struct {
 
 // Client calls the Bitbucket access-key API.
 type Client struct {
-	httpClient *http.Client
-	baseURL    string
-	token      string
+	httpClient    *http.Client
+	baseURL       string
+	authorization string
 }
 
 // New returns a Client that sends requests to baseURL, authenticated with
-// the given OAuth access token.
-func New(baseURL, token string) *Client {
+// the given Authorization header.
+func New(baseURL, authorization string) *Client {
 	return &Client{
-		httpClient: &http.Client{Timeout: 30 * time.Second},
-		baseURL:    baseURL,
-		token:      token,
+		httpClient:    &http.Client{Timeout: 30 * time.Second},
+		baseURL:       baseURL,
+		authorization: authorization,
 	}
 }
 
@@ -170,7 +170,7 @@ func (c *Client) do(method, u string, body any, expected []int, out any) error {
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Authorization", c.authorization)
 	req.Header.Set("Accept", "application/json")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")

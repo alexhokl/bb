@@ -10,7 +10,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/alexhokl/bb/swagger"
-	"github.com/alexhokl/helper/authhelper"
 )
 
 type getRepositoryPermissionOptions struct {
@@ -39,7 +38,7 @@ func runGetRepositoryPermission(_ *cobra.Command, _ []string) error {
 		return err
 	}
 
-	savedToken, err := authhelper.LoadTokenFromViper()
+	authorization, err := loadAuthorizationHeader()
 	if err != nil {
 		return err
 	}
@@ -51,7 +50,7 @@ func runGetRepositoryPermission(_ *cobra.Command, _ []string) error {
 		url.PathEscape(workspace),
 		url.QueryEscape(repositoryPermissionQuery(workspace, slug)),
 	)
-	page, err := fetchRepositoryPermissionPage(savedToken.AccessToken, apiURL)
+	page, err := fetchRepositoryPermissionPage(authorization, apiURL)
 	if err != nil {
 		return err
 	}
@@ -60,12 +59,12 @@ func runGetRepositoryPermission(_ *cobra.Command, _ []string) error {
 	return nil
 }
 
-func fetchRepositoryPermissionPage(token, apiURL string) (*swagger.PaginatedRepositoryPermissions, error) {
+func fetchRepositoryPermissionPage(authorization, apiURL string) (*swagger.PaginatedRepositoryPermissions, error) {
 	req, err := http.NewRequest(http.MethodGet, apiURL, nil)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", token))
+	req.Header.Set("Authorization", authorization)
 	req.Header.Set("Accept", "application/json")
 
 	resp, err := http.DefaultClient.Do(req)

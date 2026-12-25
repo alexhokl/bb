@@ -155,18 +155,18 @@ type ListOptions struct {
 
 // Client calls the Bitbucket Pipelines API.
 type Client struct {
-	httpClient *http.Client
-	baseURL    string
-	token      string
+	httpClient    *http.Client
+	baseURL       string
+	authorization string
 }
 
-// New returns a Client that authenticates with the given OAuth access token
+// New returns a Client that authenticates with the given Authorization header
 // against baseURL (normally DefaultBaseURL).
-func New(baseURL, token string) *Client {
+func New(baseURL, authorization string) *Client {
 	return &Client{
-		httpClient: &http.Client{Timeout: 30 * time.Second},
-		baseURL:    baseURL,
-		token:      token,
+		httpClient:    &http.Client{Timeout: 30 * time.Second},
+		baseURL:       baseURL,
+		authorization: authorization,
 	}
 }
 
@@ -234,7 +234,7 @@ func (c *Client) StepLog(workspace, repo, pipelineUUID, stepUUID string) (io.Rea
 	if err != nil {
 		return nil, fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Authorization", c.authorization)
 	req.Header.Set("Accept", "application/octet-stream")
 
 	// no overall timeout: a long log is streamed for as long as it takes
@@ -345,7 +345,7 @@ func (c *Client) do(method, requestURL string, body []byte, out any) error {
 	if err != nil {
 		return fmt.Errorf("failed to create request: %w", err)
 	}
-	req.Header.Set("Authorization", "Bearer "+c.token)
+	req.Header.Set("Authorization", c.authorization)
 	req.Header.Set("Accept", "application/json")
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
